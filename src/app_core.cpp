@@ -1,5 +1,6 @@
 // Shared app state (globals), time zone and battery helpers. Split from main.cpp (task 124e).
 #include "app_internal.h"
+#include "battery_rest.h"
 
 // Task 117: one MEM line (internal heap free / min / largest block, PSRAM free) for stress measurements.
 void logMem(const char *tag) {
@@ -76,16 +77,34 @@ int batteryPercent() {
 #ifdef TEST_CONFIG_MOCKUP
   return 78;
 #else
-  if (g_settings.learn_battery && batterylimit::learned(true))  // 0 % = learned limit (task 079)
+  // Resting voltage through the Li-ion curve (task 135); 0 % = the learned limit when there is one (task 079).
+  if (g_settings.learn_battery && batterylimit::learned(true))
     return power::battery_percent_scaled(batteryMv(), batteryLimitMv());
-  const int v = M5.Power.getBatteryLevel();
-  return (v < 0 || v > 100) ? 100 : v;
+  return power::battery_percent(batteryMv());
 #endif
 }
 
+// Task 135: median of the last 5 samples (>= 15 s apart; the first call takes 5 quick ones, before Wi-Fi), so
+// a Wi-Fi/e-ink load sag neither shuts the device off nor makes the percent jump between tabs.
 int32_t batteryMv() {
-  const int mv = M5.Power.getBatteryVoltage();
-  return mv < 2500 ? 4000 : mv;  // 0 / garbage must not look like an empty battery
+  static power::RestingBattery rest;
+  const int32_t nowS = int32_t(millis() / 1000);
+  auto raw = [] {
+    const int mv = M5.Power.getBatteryVoltage();
+    return mv < 2500 ? 0 : mv;  // 0 / garbage is not a sample
+  };
+  if (rest.count() == 0) {
+    for (int i = 0; i < power::kRestSamples; ++i) {
+      if (i) delay(20);
+      rest.push(raw());
+    }
+    rest.mark(nowS);
+  } else if (rest.due(nowS)) {
+    rest.push(raw());
+    rest.mark(nowS);
+  }
+  const int32_t mv = rest.mv();
+  return mv > 0 ? mv : 4000;  // no valid sample must not look like an empty battery
 }
 
 // Effective low-battery limit (learned or the 3300 default), task 079.

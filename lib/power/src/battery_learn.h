@@ -12,7 +12,8 @@
 namespace power {
 
 constexpr int32_t kMinLimitMv = 3300;
-constexpr int32_t kMaxLimitMv = 3900;
+constexpr int32_t kMaxLimitMv = 3650;  // task 135: 3900 let two 4.0 V brownouts shut the device off at half charge
+constexpr int32_t kEventMaxMv = 3600;  // task 135: a brownout/crash above this is not a battery event (USB, glitch)
 constexpr int32_t kMarginMv = 50;
 constexpr int32_t kDecayMv = 50;
 constexpr int32_t kFullMv = 4150;
@@ -21,7 +22,7 @@ constexpr int kRecentCycles = 2;
 constexpr int32_t kFullHoldS = 300;
 constexpr int32_t kCrashSlackMv = 30;  // crash counts only if boot mV <= last mV + this (else USB inferred)
 constexpr int kMaxEvents = 8;
-constexpr int32_t kCrashMaxMv = 3950;  // a crash above this is not a battery event (probably on USB)
+constexpr int32_t kCrashMaxMv = kEventMaxMv;
 constexpr int32_t kStoreBelowMv = 4000;
 constexpr int32_t kStoreDropMv = 20;
 
@@ -51,7 +52,8 @@ inline bool is_learned(const BatteryLearn& st, bool learning_on) {
 // Does this reset count as an event given the last battery mV seen before it (0 = unknown) and the reading
 // at boot (0 = unknown)? Crashes need boot_mv <= last_mv + kCrashSlackMv.
 bool is_battery_event(ResetKind k, int32_t last_mv, int32_t boot_mv);
-// Records an event at the current cycle and recomputes the limit (mean of recent events + margin). mv <= 0 is ignored.
+// Records an event at the current cycle and recomputes the limit (mean of recent events + margin).
+// mv <= 0 or mv > kEventMaxMv is ignored.
 void record_event(BatteryLearn& st, int32_t mv);
 // Feed battery samples with a monotonic clock (seconds). Tracks charge cycles; at the end of a cycle without
 // an event the limit decays. Returns true when the persisted state changed (cycle end).

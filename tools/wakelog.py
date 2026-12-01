@@ -24,15 +24,26 @@ def main():
     ap.add_argument("--file", choices=["wakelog.csv", "debug.log"], default="wakelog.csv", help="which SD file to fetch")
     ap.add_argument("--port", default="/dev/ttyUSB0")
     ap.add_argument("--timeout", type=float, default=15.0)
+    ap.add_argument("--settle", type=float, default=0.0, help="seconds to wait after opening the port (use ~12 if it resets)")
     a = ap.parse_args()
 
     with serial.Serial(a.port, 115200, timeout=0.2) as ser:
+        cmd = b"debuglog\n" if a.file == "debug.log" else b"wakelog\n"
+        # Opening the port can reset the board (CP210x DTR/RTS): wait for the boot, resend until answered.
+        time.sleep(a.settle)
         ser.reset_input_buffer()
-        ser.write(b"debuglog\n" if a.file == "debug.log" else b"wakelog\n")
+        ser.write(cmd)
+        last_send = time.monotonic()
         buf = b""
         deadline = time.monotonic() + a.timeout
         while time.monotonic() < deadline:
-            buf += ser.read(4096)
+            if b"WAKELOG-BEGIN" not in buf and time.monotonic() - last_send > 6:
+                ser.write(cmd)
+                last_send = time.monotonic()
+            chunk = ser.read(4096)
+            buf += chunk
+            if chunk and b"WAKELOG-BEGIN" in buf:
+                deadline = time.monotonic() + a.timeout  # idle timeout: a 1 MB debug.log takes ~90 s at 115200
             i = buf.find(b"WAKELOG-ERR")
             if i >= 0 and b"\n" in buf[i:]:
                 sys.exit(buf[i:].split(b"\n")[0].decode(errors="replace"))

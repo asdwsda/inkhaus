@@ -1,6 +1,6 @@
 # 135: Battery percent and low-battery shutdown from resting voltage
 
-Status: todo (implement after ~3 days of debug logs, from 2026-11-27)
+Status: implemented 2026-12-01 (device full-charge check open)
 Depends on: none
 UI spec: none
 Needs device: yes (logs)
@@ -20,9 +20,9 @@ the voltage-to-% mapping is poor at the low end.
 - src/app_core.cpp, lib/power (battery limit, % curve), lib/app_logic/src/sleep_logic.*, tests
 
 ## Acceptance criteria
-- [ ] Cause of the early shutdowns stated with log evidence in Notes.
-- [ ] Native tests: a single sag reading below the limit does not start the low-battery session.
-- [ ] Native tests: % curve monotonic, 0 % at the limit, 100 % at full charge.
+- [x] Cause of the early shutdowns stated with log evidence in Notes.
+- [x] Native tests: a single sag reading below the limit does not start the low-battery session.
+- [x] Native tests: % curve monotonic, 0 % at the limit, 100 % at full charge.
 - [ ] Device: one full charge logged with no low-battery shutdown above ~10 %.
 
 ## Notes
@@ -46,3 +46,12 @@ the voltage-to-% mapping is poor at the low end.
   - User 12-01: the battery % jumps back and forth when switching tabs (a load-dependent reading). It should show a
     resting/filtered value.
   - debug.log pull timed out twice (the device sleeps, or the file is large).
+- 2026-12-01 firmware-dev: cause confirmed (assets/135-analysis.txt): two brownouts at 4106/3972 mV were recorded as battery
+  events, limit = 3900 -> low_battery at 3942/3774. Changes: events/limit capped (kEventMaxMv 3600, kMaxLimitMv 3650), stale
+  NVS events healed on load; resting median (lib/power/battery_rest) for % and low-battery decisions; Li-ion curve (UNVERIFIED
+  against this cell); low_battery_limit_mv logged at every decision; next alarm >= 600 s after a scheduled wake (double wake);
+  TASK_WDT = the serial log dump (boot::feed in wakelog.cpp) + wakelog.py fixes. Open: brownout cause at wake; a brownout
+  boot runs a 22 s Interactive session; curve calibration needs a full discharge log; full-charge device check.
+- 2026-12-01 review (tester): no blocking bugs. Accepted trade-off: a worn cell that browns out at 3.6-4.0 V is never
+  learned (only the crash counter stops a brownout loop). The boot median filters noise, not a boot-time sag.
+  Remaining: full-charge device run (no shutdown above ~10 %), then calibrate the % curve from that log. Brownout cause: task 142.

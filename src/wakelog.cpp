@@ -11,6 +11,7 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "boot.h"
 #include "config_sd.h"
 #include "debuglog.h"
 #include "wakelog_csv.h"
@@ -294,7 +295,10 @@ bool handleLine(const std::string &line) {
       Serial.printf("WAKELOG-BEGIN %u\n", (unsigned)f.size());
       uint8_t buf[512];
       int n;
-      while ((n = f.read(buf, sizeof buf)) > 0) Serial.write(buf, size_t(n));
+      while ((n = f.read(buf, sizeof buf)) > 0) {
+        Serial.write(buf, size_t(n));
+        boot::feed();  // task 135: a 900 KB dump takes > 80 s; the 15 s loop watchdog reset the device (and 4 resets give up)
+      }
       Serial.print("\nWAKELOG-END\n");
     }
     if (f) f.close();

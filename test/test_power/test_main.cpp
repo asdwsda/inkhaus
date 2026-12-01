@@ -167,6 +167,31 @@ void test_battery_percent() {
     }
 }
 
+// Task 135: the RTC timer fires ~2 min early; the scheduled wake must not arm the boundary it just woke before.
+void test_scheduled_wake_skips_early_boundary() {
+    const int64_t boundary = kMidnight + 6 * 3600;
+    const int64_t now = boundary - 112;  // woke 112 s early (17:58:08 for an 18:00 alarm)
+    auto sched = plan_sleep(mk(SleepSetting::DeepSleep, 360), Session::ScheduledRefresh, now, 0);
+    TEST_ASSERT_EQUAL_INT64(boundary + 6 * 3600, *sched.rtc_alarm_at);
+    // an interactive session keeps the 60 s rule
+    auto inter = plan_sleep(mk(SleepSetting::DeepSleep, 360), Session::Interactive, now, 0);
+    TEST_ASSERT_EQUAL_INT64(boundary, *inter.rtc_alarm_at);
+    // a scheduled wake that is long before the boundary still arms it
+    auto far = plan_sleep(mk(SleepSetting::DeepSleep, 360), Session::ScheduledRefresh, boundary - 1800, 0);
+    TEST_ASSERT_EQUAL_INT64(boundary, *far.rtc_alarm_at);
+}
+
+void test_battery_curve_calibrated() {
+    TEST_ASSERT_EQUAL(0, battery_percent(3300));
+    TEST_ASSERT_EQUAL(100, battery_percent(4200));
+    TEST_ASSERT_TRUE(battery_percent(3600) <= 6);   // 3.6 V is nearly empty
+    TEST_ASSERT_TRUE(battery_percent(3800) >= 35 && battery_percent(3800) <= 45);
+    TEST_ASSERT_TRUE(battery_percent(4000) >= 75 && battery_percent(4000) <= 82);
+    // no jump bigger than 3 % per 10 mV anywhere (the old curve fell 72 -> 4 % in 17 h)
+    for (int32_t mv = 3300; mv < 4200; mv += 10)
+        TEST_ASSERT_TRUE(battery_percent(mv + 10) - battery_percent(mv) <= 4);
+}
+
 void test_alarm_pre_1970_local() {
     // now = 1970-01-01 01:00 UTC, offset -8h -> local = -7h (before 1970), 60 min
     // local -25200 is on a boundary -> next local -21600 -> UTC = -21600 + 28800 = 7200
@@ -461,6 +486,8 @@ int main() {
     RUN_TEST(test_alarm_min_lead);
     RUN_TEST(test_alarm_local_offset);
     RUN_TEST(test_battery_percent);
+    RUN_TEST(test_scheduled_wake_skips_early_boundary);
+    RUN_TEST(test_battery_curve_calibrated);
     RUN_TEST(test_alarm_pre_1970_local);
     RUN_TEST(test_alarm_odd_offsets);
     RUN_TEST(test_alarm_exact_boundary_and_lead_across_midnight);

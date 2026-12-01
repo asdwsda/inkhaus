@@ -127,6 +127,8 @@ bool batteryTooLowForWifi() {
 // Battery below the limit at wake: no session, no network. A plain notice, no alarm, power off.
 void lowBatterySleep() {
   boot::log("low_battery_mv", (long)batteryMv());
+  boot::log("low_battery_limit_mv", (long)batteryLimitMv());  // task 135: the limit behind every decision
+  boot::log("low_battery_learned", batterylimit::learned(g_settings.learn_battery) ? 1 : 0);
   session_glue::loadClockFromRtc();
   const int64_t epoch = session_glue::wallClock();
   present::showNotice("Battery low", "Please charge the device");

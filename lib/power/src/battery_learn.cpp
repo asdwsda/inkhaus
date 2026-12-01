@@ -44,14 +44,14 @@ int32_t effective_limit(const BatteryLearn& st, bool learning_on) {
 }
 
 bool is_battery_event(ResetKind k, int32_t last_mv, int32_t boot_mv) {
-    if (k == ResetKind::Brownout) return last_mv > 0;
+    if (k == ResetKind::Brownout) return last_mv > 0 && last_mv <= kEventMaxMv;
     if (k == ResetKind::Crash)
-        return last_mv > 0 && last_mv < kCrashMaxMv && (boot_mv <= 0 || boot_mv <= last_mv + kCrashSlackMv);
+        return last_mv > 0 && last_mv <= kCrashMaxMv && (boot_mv <= 0 || boot_mv <= last_mv + kCrashSlackMv);
     return false;
 }
 
 void record_event(BatteryLearn& st, int32_t mv) {
-    if (mv <= 0) return;
+    if (mv <= 0 || mv > kEventMaxMv) return;
     if (st.n_events == kMaxEvents) {
         for (int i = 1; i < kMaxEvents; ++i) st.events[i - 1] = st.events[i];
         --st.n_events;
@@ -103,6 +103,7 @@ BatteryLearn load_learn(const settings::KeyValueStore& store) {
     BatteryLearn st;
     int32_t v = 0;
     if (store.getInt("lim", v) && v >= kMinLimitMv && v <= kMaxLimitMv) st.limit_mv = v;
+    bool healed = store.getInt("lim", v) && v > kMaxLimitMv;
     if (store.getInt("cyc", v) && v >= 0) st.cycle = v;
     if (store.getInt("lmv", v) && v >= 0 && v < 5000) st.last_mv = v;
     int32_t n = 0;
@@ -112,11 +113,16 @@ BatteryLearn load_learn(const settings::KeyValueStore& store) {
             int32_t mv = 0, cy = 0;
             key(k, sizeof k, "em", i);
             if (!store.getInt(k, mv) || mv < 2500 || mv > 4500) continue;
+            if (mv > kEventMaxMv) {  // task 135: events recorded before the cap (4.0 V brownouts) are dropped
+                healed = true;
+                continue;
+            }
             key(k, sizeof k, "ec", i);
             if (!store.getInt(k, cy)) cy = st.cycle;
             st.events[st.n_events++] = {mv, cy};
         }
     }
+    if (healed) st.limit_mv = st.n_events ? clampLimit(recentMean(st) + kMarginMv) : 0;
     return st;
 }
 

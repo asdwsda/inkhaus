@@ -1,0 +1,35 @@
+Task 135 analysis (2026-12-01), sources: assets/135-wakelog-1201.csv, debug.log (pulled from the device, 887 KB)
+
+1. Early low_battery shutdowns (3864 mV 11-29 11:57, 3778 mV 11-30 05:58)
+   debug.log, after the deep-sleep SLEEP line a BROWNOUT reset follows at once (reset_reason_early=brownout, 0.5 s boot):
+     BOOT: battery_event_mv=4106 rtc_valid=1      (first brownout; battery_mv=4068 at the SLEEP line before it)
+     BOOT: battery_event_mv=3972 rtc_valid=1      (second)
+     BOOT: battery_limit_mv=3900 learned=1        (limit = mean(4106,3972)+50 = 4089 -> clamped to kMaxLimitMv 3900)
+     BOOT: low_battery_mv=3942 ... BOOT: low_battery_mv=3774    (the two shutdowns, both < 3900)
+   Cause: batterylimit::begin() recorded EVERY brownout with a known last mV as a "battery event" (is_battery_event:
+   Brownout -> last_mv > 0), with no upper bound; kMaxLimitMv was 3900. Two brownouts at 4.1/4.0 V set the limit to 3900,
+   i.e. "low battery" at ~45 % charge. Stored in NVS (batlearn), so it survived until a full charge cycle decayed it.
+   Verified on the device before the fix: `BOOT: battery_limit_mv=3900 learned=1`; after flashing the fix the stored
+   state heals on load: `battery_limit_mv=3300 learned=0`.
+
+2. Brownouts at ~4.0 V (cause NOT determined)
+   Six brownouts also in the older log part (poweroff mode, 3.85-3.92 V), always as the boot right after a timer wake
+   (0.5 s into boot, before Wi-Fi). The brownout reset takes a cold_boot Interactive session (22 s, full redraw, Wi-Fi), a
+   large energy cost per event. Likely a power-up transient on wake (EPD/GT911/SD rails), not Wi-Fi TX. Not fixed;
+   they are no longer treated as battery events above 3600 mV.
+
+3. Double wake per 6 h slot (xx:58 + xx:00)
+   wakelog: `11-28 23:58 ... scheduled` then `11-28 00:00 ... scheduled`, 2 min apart, in every slot. The ESP32 deep-sleep timer
+   (internal RC) runs ~0.5 % fast: 6 h early by ~2 min. The early wake plans its next alarm with plan_sleep(): "next boundary,
+   at least 60 s away" -> the boundary it just woke before (112 s ahead) -> second full wake. Fix: after a
+   ScheduledRefresh the next alarm is >= 600 s away (kEarlyWakeSlackS).
+
+4. TASK_WDT after the last button boot (and "pull timed out")
+   The serial `debuglog`/`wakelog` dump runs in loop() and reads the 887 KB file at 115200 baud (~85 s) without feeding the
+   15 s loop watchdog: every pull reset the device with TASK_WDT (debug.log: ~12 `reset_reason_early=task_wdt`; 4 in a row
+   -> give_up/power off). tools/wakelog.py also had a 15 s total timeout. Fixes: boot::feed() in the dump loop;
+   wakelog.py waits per data chunk, retries the command and has --settle (opening the port resets the board).
+
+5. Battery % jumping between tabs
+   batteryPercent() used the instantaneous reading (M5.Power.getBatteryLevel() or the raw mV): Wi-Fi/EPD load sags it.
+   Now the median of the last 5 samples (>= 15 s apart, 5 quick ones before Wi-Fi at the first call).

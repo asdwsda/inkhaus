@@ -14,6 +14,7 @@ enum class Session { Interactive, ScheduledRefresh, LowBattery };
 constexpr int32_t kLowBatteryMv = 3300;
 constexpr int32_t kIdleHardCapS = 120;
 constexpr int64_t kMinAlarmLeadS = 60;
+constexpr int64_t kEarlyWakeSlackS = 600;  // after a scheduled wake the next alarm is >= this far away (task 135)
 
 // Battery below kLowBatteryMv -> LowBattery; RtcAlarm -> ScheduledRefresh; else Interactive.
 Session decide_session(WakeReason reason, int32_t battery_mv, int32_t limit_mv = kLowBatteryMv);

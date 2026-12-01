@@ -133,13 +133,14 @@
 | 132 | [At most one GC16 full per scheduled wake](132-one-full-per-scheduled-wake.md) | PC part done, device check pending | 127 |
 | 133 | [Run all tests on every push](133-ci-on-push.md) | done | none |
 | 134 | [Wi-Fi auth failure on a weak signal retries](134-wifi-auth-retry.md) | done | none |
-| 135 | [Battery percent and low-battery shutdown from resting voltage](135-battery-low-limit.md) | in progress | none |
+| 135 | [Battery percent and low-battery shutdown from resting voltage](135-battery-low-limit.md) | PC part done, device check pending | none |
 | 136 | [First service call hangs 8 s and fails all queued taps](136-stuck-first-call.md) | PC part done, device check pending | 126, 130 |
 | 137 | [Prefer the clearly stronger access point](137-prefer-strong-ap.md) | done | 134 |
 | 138 | [Review leftovers L5, L7, L8](138-review-low-cleanup.md) | PC part done, device check pending | none |
 | 139 | [GT911 sleep in rocker-only modes (experiment)](139-gt911-sleep-experiment.md) | done, not adopted | 138 |
 | 140 | [Zero line in history graphs](140-history-zero-line.md) | done (device check pending) | none |
 | 141 | [Round-value grid lines in history graphs](141-history-value-lines.md) | done (visual check pending) | 140 |
+| 142 | [Brownout resets right after a timer wake](142-wake-brownout.md) | todo | 135 |
 
 ## Open items (not yet tasks, 2026-10-30)
 - 035: measure standby current before deciding on GT911 sleep (research in 035 Notes; no safe wake found).

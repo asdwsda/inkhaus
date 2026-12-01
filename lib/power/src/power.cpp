@@ -51,7 +51,10 @@ SleepPlan plan_sleep(const settings::Settings& s, Session session, int64_t now,
         const int64_t iv = static_cast<int64_t>(interval_min) * 60;
         const int64_t local = now + utc_offset_s;
         int64_t next = (floor_div(local, iv) + 1) * iv;
-        if (next - local < kMinAlarmLeadS) next += iv;
+        // A scheduled wake comes early (the RTC timer runs ~0.5 % fast: 2 min per 6 h) and must not arm the
+        // boundary it just woke before: that doubled every wake (task 135).
+        const int64_t lead = session == Session::ScheduledRefresh ? kEarlyWakeSlackS : kMinAlarmLeadS;
+        if (next - local < lead) next += iv;
         p.rtc_alarm_at = next - utc_offset_s;
     }
     return p;
@@ -65,10 +68,12 @@ bool StayAwakeGate::feed_due(const settings::Settings& s, bool usb_powered, int6
 }
 
 int battery_percent(int32_t mv) {
+    // Typical resting Li-ion discharge curve (task 135, UNVERIFIED against this cell: the old curve gave
+    // 72 -> 4 % within 17 h). 0 % at 3300 mV; steep below 3.7 V, flat in the middle.
     struct Pt { int32_t mv; int pct; };
-    static const Pt curve[] = {{3300, 0},  {3500, 5},  {3600, 15}, {3700, 35},
-                               {3800, 55}, {3900, 70}, {4000, 82}, {4100, 92},
-                               {4200, 100}};
+    static const Pt curve[] = {{3300, 0},  {3500, 2},  {3600, 5},  {3690, 10}, {3730, 20}, {3770, 30},
+                               {3800, 40}, {3840, 50}, {3870, 60}, {3910, 65}, {3950, 70}, {3980, 75},
+                               {4020, 80}, {4080, 85}, {4110, 90}, {4150, 95}, {4200, 100}};
     constexpr int n = sizeof(curve) / sizeof(curve[0]);
     if (mv <= curve[0].mv) return 0;
     if (mv >= curve[n - 1].mv) return 100;
