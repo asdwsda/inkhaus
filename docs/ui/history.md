@@ -106,6 +106,27 @@ at least 24 px from every tick label centre, add a `0` Y label (F18, INK, right 
 label. Generic for every numeric sensor. Mockup: `docs/ui/experiments/history-line-zero-landscape.svg` (-4..8 degC, plot 186..426,
 `y0` = 186 + round(8/12 * 240) = 346).
 
+**Value lines (task 141, line charts only; replaces the top/middle GRID lines and the min/mid/max Y labels).**
+Step: with `R = ymax - ymin` (> 0), try `s = m * 10^k`, m in {1, 2, 5}, in ascending order starting at k = floor(log10(R)) - 2.
+For each `s` count `n = (ceil(ymax / s) - 1) - floor(ymin / s)`, the multiples of `s` strictly inside (ymin, ymax) (compute in
+integers of `s` units, or with a 1e-9 * s tolerance, so 20.2 is not lost to float error). Take the first `s` with `n <= 3`; the lines are
+`v = i * s` for those multiples (so 1..3 lines; `n = 0` cannot occur for the first accepted `s` unless the range holds no multiple at all,
+then fall back to the old top/middle GRID lines and min/mid/max labels). Row of a line: `y = plot_top + round((ymax - v) / R * plot_h)`.
+Style: value lines are GRID (level 13), 1 px, drawn where the old horizontal GRID lines were (before the band); the zero line, if one
+of them, is the MID line of the zero-line rule above (not drawn twice). The bottom axis stays; the top and middle GRID lines are no
+longer drawn when value lines exist. Labels: each value line gets a Y label (F18, INK, right edge at the Y label edge, cy = line row,
+text = `v` with `max(decimals, decimals of s)` digits); the old min/max/mid labels are dropped (the min/max text in the header
+already gives the extremes). Because there are at most 3 lines and `s` is at least R/4 or so, labels are always >= 24 px apart in the popup.
+Worked examples (axis range after padding/rounding):
+| Range | s tried (n) | Lines |
+|---|---|---|
+| -4..8 | 1 (11), 2 (5), 5 (2) | 0 (MID), 5 |
+| 15..28 | 1 (12), 2 (6), 5 (2) | 20, 25 (10 would give only 20; the smallest s wins) |
+| 20.1..20.6 | 0.1 (4), 0.2 (2) | 20.2, 20.4, labels with 1 decimal |
+| -50..1050 W (0..1000 padded 5 %) | 100 (11), 200 (5), 500 (3) | 0 (MID), 500, 1000 |
+| 0..1000 W (fixed min/max) | 100 (9), 200 (4), 500 (1) | 500 (0 and 1000 sit on the axis/top edge and are skipped) |
+Mockup: `docs/ui/experiments/history-line-zero-landscape.svg` (-4..8: MID line 0 at y 346 labelled `0`, GRID line 5 at y 246 labelled `5`).
+
 **Step (on/off, default for binary_sensor).** A lane (full inner width, height 96) replaces the plot: portrait (32, 372, 452, 96), landscape
 (56, 186, 824, 96), 2 px INK frame. Time spans where the entity was on (open) are INK filled, off is PAPER; any span narrower than 3 px is
 drawn 3 px wide so a short event stays visible. Vertical grid (GRID) behind the fills at the x ticks, tick marks (MID) 1..7 px below the lane,

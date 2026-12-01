@@ -1,6 +1,6 @@
 # 141: Round-value grid lines in history graphs
 
-Status: todo
+Status: todo (spec done)
 Depends on: 140
 UI spec: docs/ui/history.md, docs/ui/history-widget.md (value-line section, added for this task)
 Needs device: no (visual check later)

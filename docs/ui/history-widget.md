@@ -57,6 +57,9 @@ Vertical budget (2x2, H = 220): header boxes 12..60; plot label box top 67.2 (ga
   `y0 = 78 + round(ymax / (ymax - ymin) * ph)`; skipped when `y0` is 78 or 78+ph. Z-order: GRID, GRID band, zero line, polyline, dot.
   No extra `0` Y label in the widget (labels only at max, min and, for ph >= 120, middle); a `0` label is added only when ph >= 120 and
   `y0` is >= 24 px from every label centre. Spark layout: none. Details and mockup: history.md section 3.3.
+  **Value lines** (task 141): same 1-2-5 step algorithm and rows as history.md section 3.3 (<= 3 GRID lines strictly inside the plot,
+  zero stays MID); they replace the top/middle GRID lines. With ph >= 120 the Y labels sit on the value lines (min/max/middle labels
+  dropped); with ph < 120 the lines are drawn without labels and the max/min labels stay as above.
 - **Step** (default on/off): a lane replaces the plot, no y axis and no y labels: lane (12, 76, W-24, 80), 2 px INK frame; on spans
   INK filled (min width 3 px), vertical GRID lines at ticks, tick marks MID 1..8 px below the lane, x labels at cy = 76 + 80 + 22 = 178
   (lane bottom + 22). No changes list (it does not fit); the header value shows the current state word. Taller widgets (H >= 336)
