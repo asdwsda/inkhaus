@@ -58,11 +58,19 @@ Axis axis3(double dataMin, double dataMax, bool hasMin, double fixedMin, bool ha
 // Bar axis: starts at 0 (or the fixed min); top rounded up so the tallest bar plus a value label
 // (25 px above the bar) fits into plotH when `labels`.
 Axis barAxis(double maxValue, bool hasMin, double fixedMin, bool hasMax, double fixedMax, int plotH, bool labels);
-// Zero line of a line chart (task 140): row of value 0 when the axis range strictly contains 0 and the row is
-// strictly inside the plot (not on the top edge or the axis); -1 otherwise.
-int zeroLineY(const GraphLayout& l, const Axis& a);
-// Does a `0` y label at row y0 keep 24 px from every drawn tick label centre?
-bool zeroLabelFits(const GraphLayout& l, int y0);
+// Value lines of a line chart (task 141, docs/ui/history.md 3.3): horizontal lines at multiples of a 1-2-5 x 10^k step, the
+// smallest step with at most 3 multiples strictly inside the axis range; rows strictly inside the plot. Empty when the layout
+// has no labels (spark), the range is degenerate, or no multiple exists (caller falls back to the top/middle grid lines).
+struct ValueLine {
+  double v = 0;
+  int y = 0;          // row
+  bool zero = false;  // the zero line (drawn MID, the others GRID)
+  bool label = true;  // label fits (>= 22 px from the previous labelled line)
+  std::string text;
+};
+std::vector<ValueLine> valueLines(const GraphLayout& l, const Axis& a, int decimals);
+// The chosen step (0 if none) and its decimals.
+double valueLineStep(double lo, double hi);
 // Label for a tick/value: `decimals` digits (at least axis.decimals), no "-0".
 std::string formatValue(double v, int decimals);
 

@@ -98,20 +98,6 @@ int valueY(const GraphLayout& l, const Axis& a, double v) {
   return l.plot.bottom() - static_cast<int>(std::lround(a.frac(v) * l.plot.h));
 }
 
-int zeroLineY(const GraphLayout& l, const Axis& a) {
-  if (!l.labels || !(a.lo < 0 && a.hi > 0)) return -1;
-  const int y0 = valueY(l, a, 0);
-  return (y0 <= l.plot.y || y0 >= l.plot.bottom()) ? -1 : y0;
-}
-
-bool zeroLabelFits(const GraphLayout& l, int y0) {
-  for (int i = 0; i < 3; ++i) {
-    if (i == 1 && !l.yMidLabel) continue;
-    if (std::abs(l.yTickCy[i] - y0) < 24) return false;
-  }
-  return true;
-}
-
 namespace {
 
 // 1 / 2 / 2.5 / 5 x 10^n ladder of half-axis steps, ascending from 10^nMin.
@@ -427,6 +413,48 @@ std::vector<BarSlot> barSlots(const Rect& plot, int n) {
     b.barW = std::min(bw, std::max(1, slot));
     b.barX = b.slotX + (slot - b.barW) / 2;
     out.push_back(b);
+  }
+  return out;
+}
+
+double valueLineStep(double lo, double hi) {
+  const double R = hi - lo;
+  if (!(R > 0) || !std::isfinite(R)) return 0;
+  static const int mant[3] = {1, 2, 5};
+  const int k0 = static_cast<int>(std::floor(std::log10(R))) - 2;
+  for (int idx = 0; idx < 12; ++idx) {
+    const double s = mant[idx % 3] * std::pow(10.0, k0 + idx / 3);
+    const double first = std::floor(lo / s + 1e-9), last = std::ceil(hi / s - 1e-9) - 1;
+    const double n = last - first;
+    if (n <= 3) return n >= 1 ? s : 0;
+  }
+  return 0;
+}
+
+std::vector<ValueLine> valueLines(const GraphLayout& l, const Axis& a, int decimals) {
+  std::vector<ValueLine> out;
+  if (!l.labels) return out;
+  const double s = valueLineStep(a.lo, a.hi);
+  if (s <= 0) return out;
+  const double R = a.hi - a.lo;
+  const int dec = std::max(decimals, decimalsOf(s));
+  const long first = static_cast<long>(std::floor(a.lo / s + 1e-9)) + 1;
+  const long last = static_cast<long>(std::ceil(a.hi / s - 1e-9)) - 1;
+  int prevY = -1000;
+  for (long i = first; i <= last; ++i) {
+    ValueLine v;
+    v.v = static_cast<double>(i) * s;
+    v.y = l.plot.y + static_cast<int>(std::lround((a.hi - v.v) / R * l.plot.h));
+    if (v.y <= l.plot.y || v.y >= l.plot.bottom()) continue;
+    v.zero = i == 0;
+    v.text = formatValue(v.v, dec);
+    out.push_back(v);
+  }
+  // rows ascend as value falls; keep labels >= 22 px apart (earlier = higher value wins)
+  std::sort(out.begin(), out.end(), [](const ValueLine& x, const ValueLine& y) { return x.y < y.y; });
+  for (auto& v : out) {
+    v.label = v.y - prevY >= 22;
+    if (v.label) prevY = v.y;
   }
   return out;
 }

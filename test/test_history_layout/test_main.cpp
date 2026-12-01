@@ -285,25 +285,57 @@ static void test_offset_layout() {
 
 static Axis rangeAxis(double lo, double hi) { Axis a; a.lo = lo; a.hi = hi; return a; }
 
-void test_zero_line() {
-  const GraphLayout l = graphLayout(ChartType::Line, true);  // plot 186..426
-  TEST_ASSERT_EQUAL(346, zeroLineY(l, rangeAxis(-5, 10)));
-  TEST_ASSERT_EQUAL(346, zeroLineY(l, rangeAxis(-4, 8)));
-  TEST_ASSERT_EQUAL(-1, zeroLineY(l, rangeAxis(3, 20)));
-  TEST_ASSERT_EQUAL(-1, zeroLineY(l, rangeAxis(-10, -2)));
-  TEST_ASSERT_EQUAL(-1, zeroLineY(l, rangeAxis(0, 10)));   // at the axis
-  TEST_ASSERT_EQUAL(-1, zeroLineY(l, rangeAxis(-10, 0)));  // at the top edge
-  // spark layout: none
-  const GraphLayout sp = widgetGraphLayout(ChartType::Line, 400, 120, true);
-  TEST_ASSERT_FALSE(sp.labels);
-  TEST_ASSERT_EQUAL(-1, zeroLineY(sp, rangeAxis(-5, 10)));
+static std::vector<ValueLine> vl(const GraphLayout& l, double lo, double hi, int dec = 0) {
+  return valueLines(l, rangeAxis(lo, hi), dec);
 }
 
-void test_zero_label_fits() {
+void test_value_line_steps() {
+  TEST_ASSERT_FLOAT_WITHIN(1e-6f, 5f, valueLineStep(-4, 8));
+  TEST_ASSERT_FLOAT_WITHIN(1e-6f, 5f, valueLineStep(15, 28));
+  TEST_ASSERT_FLOAT_WITHIN(1e-6f, 0.2f, valueLineStep(20.1, 20.6));
+  TEST_ASSERT_FLOAT_WITHIN(1e-6f, 500f, valueLineStep(-50, 1050));
+  TEST_ASSERT_FLOAT_WITHIN(1e-6f, 500f, valueLineStep(0, 1000));
+  TEST_ASSERT_FLOAT_WITHIN(1e-6f, 0f, valueLineStep(1, 1));
+}
+
+void test_value_lines_rows_and_labels() {
+  const GraphLayout l = graphLayout(ChartType::Line, true);  // plot 186..426
+  auto a = vl(l, -4, 8);
+  TEST_ASSERT_EQUAL(2, a.size());
+  TEST_ASSERT_EQUAL(246, a[0].y);
+  TEST_ASSERT_EQUAL_STRING("5", a[0].text.c_str());
+  TEST_ASSERT_FALSE(a[0].zero);
+  TEST_ASSERT_EQUAL(346, a[1].y);
+  TEST_ASSERT_TRUE(a[1].zero);
+  TEST_ASSERT_EQUAL_STRING("0", a[1].text.c_str());
+  auto b = vl(l, 15, 28);
+  TEST_ASSERT_EQUAL(2, b.size());
+  TEST_ASSERT_EQUAL_STRING("25", b[0].text.c_str());
+  TEST_ASSERT_EQUAL_STRING("20", b[1].text.c_str());
+  auto c = vl(l, 20.1, 20.6);
+  TEST_ASSERT_EQUAL(2, c.size());
+  TEST_ASSERT_EQUAL_STRING("20.4", c[0].text.c_str());
+  TEST_ASSERT_EQUAL_STRING("20.2", c[1].text.c_str());
+  auto d = vl(l, -50, 1050);
+  TEST_ASSERT_EQUAL(3, d.size());
+  TEST_ASSERT_EQUAL_STRING("1000", d[0].text.c_str());
+  TEST_ASSERT_TRUE(d[2].zero);
+  auto e = vl(l, 0, 1000);  // 0 and 1000 on the edges
+  TEST_ASSERT_EQUAL(1, e.size());
+  TEST_ASSERT_EQUAL_STRING("500", e[0].text.c_str());
+  TEST_ASSERT_EQUAL(306, e[0].y);
+  TEST_ASSERT_EQUAL_STRING("20.40", vl(l, 20.1, 20.6, 2)[0].text.c_str());
+}
+
+void test_value_lines_fallback_and_spark() {
   const GraphLayout l = graphLayout(ChartType::Line, true);
-  TEST_ASSERT_TRUE(zeroLabelFits(l, 346));
-  TEST_ASSERT_FALSE(zeroLabelFits(l, l.yTickCy[1] + 10));
-  TEST_ASSERT_FALSE(zeroLabelFits(l, l.plot.bottom() - 5));
+  TEST_ASSERT_EQUAL(0, vl(l, 1, 1).size());
+  const GraphLayout sp = widgetGraphLayout(ChartType::Line, 400, 120, true);
+  TEST_ASSERT_FALSE(sp.labels);
+  TEST_ASSERT_EQUAL(0, vl(sp, -5, 10).size());
+  // never more than 3 lines
+  for (double lo = -37; lo < 40; lo += 3.3)
+    for (double w : {0.7, 3.0, 12.0, 90.0, 4000.0}) TEST_ASSERT_TRUE(vl(l, lo, lo + w).size() <= 3);
 }
 
 int main(int, char**) {
@@ -326,7 +358,8 @@ int main(int, char**) {
   RUN_TEST(test_widget_layout_full);
   RUN_TEST(test_widget_layout_compact);
   RUN_TEST(test_offset_layout);
-  RUN_TEST(test_zero_line);
-  RUN_TEST(test_zero_label_fits);
+  RUN_TEST(test_value_line_steps);
+  RUN_TEST(test_value_lines_rows_and_labels);
+  RUN_TEST(test_value_lines_fallback_and_spark);
   return UNITY_END();
 }

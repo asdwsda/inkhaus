@@ -39,11 +39,13 @@ void drawVGrid(M5Canvas &c, const GraphLayout &l, int64_t start, int64_t end, Tz
   for (const auto &t : timeTicks(start, end, l.plot.w, tz)) c.fillRect(l.plot.x + t.x, l.plot.y, 1, l.plot.h, HIST_GRID);
 }
 
-void drawYAxis(M5Canvas &c, const GraphLayout &l, const Axis &a, int decimals) {
+// valueMode: value lines replace the top/middle grid lines and the middle label (and, with yMidLabel, the end labels).
+void drawYAxis(M5Canvas &c, const GraphLayout &l, const Axis &a, int decimals, bool valueMode) {
   for (int i = 0; i < 3 && i < static_cast<int>(a.ticks.size()); ++i) {
     // ticks ascend; tick 0 is the bottom one
     const int cy = l.yTickCy[2 - i];
-    if (i > 0) hline(c, l.plot.x, cy, l.plot.w, HIST_GRID);
+    if (valueMode && (l.yMidLabel || i == 1)) continue;
+    if (i > 0 && !valueMode) hline(c, l.plot.x, cy, l.plot.w, HIST_GRID);
     if (i == 1 && !l.yMidLabel) continue;
     drawTextCy(c, Font::F18, formatValue(a.ticks[i], std::max(decimals, a.decimals)), l.yLabelRight, cy, Align::Right, INK);
   }
@@ -63,9 +65,17 @@ bool drawLine(M5Canvas &c, const HistoryGraphInput &in, const GraphLayout &l, Tz
   float lo, hi;
   if (!s.range(lo, hi)) return false;
   const Axis a = axis3(lo, hi, in.hasMin, in.fixedMin, in.hasMax, in.fixedMax, true);
+  std::vector<ValueLine> vlines;
   if (l.labels) {
     drawVGrid(c, l, s.start, s.end, tz);
-    drawYAxis(c, l, a, in.decimals);
+    vlines = valueLines(l, a, in.decimals);
+    if (!vlines.empty())
+      for (const auto &v : vlines)
+        if (!v.zero) hline(c, l.plot.x, v.y, l.plot.w, HIST_GRID);
+    drawYAxis(c, l, a, in.decimals, !vlines.empty());
+    if (l.yMidLabel)
+      for (const auto &v : vlines)
+        if (v.label) drawTextCy(c, Font::F18, v.text, l.yLabelRight, v.y, Align::Right, INK);
   } else {
     c.fillRect(l.axisBottom.x, l.axisBottom.y, l.axisBottom.w, l.axisBottom.h, INK);
   }
@@ -77,11 +87,8 @@ bool drawLine(M5Canvas &c, const HistoryGraphInput &in, const GraphLayout &l, Tz
     const int y0 = valueY(l, a, k.max), y1 = valueY(l, a, k.min);
     c.fillRect(columnX(l, i), y0, 1, y1 - y0 + 1, HIST_GRID);
   }
-  const int zy = zeroLineY(l, a);  // under the polyline and dot, above grid and band
-  if (zy >= 0) {
-    hline(c, l.plot.x, zy, l.plot.w, HIST_MID);
-    if (zeroLabelFits(l, zy)) drawTextCy(c, Font::F18, "0", l.yLabelRight, zy, Align::Right, INK);
-  }
+  for (const auto &v : vlines)  // zero line: under the polyline and dot, above grid and band
+    if (v.zero) hline(c, l.plot.x, v.y, l.plot.w, HIST_MID);
   int px = 0, py = 0;
   bool havePrev = false;
   for (int i = 0; i < n; ++i) {
@@ -133,7 +140,7 @@ bool drawBars(M5Canvas &c, const HistoryGraphInput &in, const GraphLayout &l, Tz
   const bool labels = barLabels(n) && l.labels && (l.plot.w / n >= l.minBarLabelSlot);
   const Axis a = barAxis(mx, in.hasMin, in.fixedMin, in.hasMax, in.fixedMax, l.plot.h, labels);
   const auto slots = barSlots(l.plot, n);
-  if (l.labels) drawYAxis(c, l, a, in.decimals);
+  if (l.labels) drawYAxis(c, l, a, in.decimals, false);
   else c.fillRect(l.axisBottom.x, l.axisBottom.y, l.axisBottom.w, l.axisBottom.h, INK);
   std::vector<int> cx, w;
   for (int i = 0; i < n; ++i) {

@@ -139,7 +139,7 @@
 | 138 | [Review leftovers L5, L7, L8](138-review-low-cleanup.md) | PC part done, device check pending | none |
 | 139 | [GT911 sleep in rocker-only modes (experiment)](139-gt911-sleep-experiment.md) | done, not adopted | 138 |
 | 140 | [Zero line in history graphs](140-history-zero-line.md) | done (device check pending) | none |
-| 141 | [Round-value grid lines in history graphs](141-history-value-lines.md) | todo | 140 |
+| 141 | [Round-value grid lines in history graphs](141-history-value-lines.md) | done | 140 |
 
 ## Open items (not yet tasks, 2026-10-30)
 - 035: measure standby current before deciding on GT911 sleep (research in 035 Notes; no safe wake found).
