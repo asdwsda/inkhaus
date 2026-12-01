@@ -1,6 +1,6 @@
 # 140: Zero line in history graphs
 
-Status: done
+Status: done (visual check 2026-12-01 ok)
 Depends on: none
 UI spec: docs/ui/history.md, docs/ui/history-widget.md (zero-line section, added for this task)
 Needs device: no (visual check later)

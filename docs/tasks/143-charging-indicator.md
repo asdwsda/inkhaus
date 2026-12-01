@@ -1,0 +1,25 @@
+# 143: Charging indicator and honest battery percent while charging
+
+Status: todo (step 1: feasibility)
+Depends on: 135
+UI spec: (after step 1)
+Needs device: yes
+
+## Scope
+User 2026-12-01: show a charging indicator when the charger is plugged in; the % shows 100 % while charging, which
+is misleading (the charge voltage reads ~4.2 V).
+1. Feasibility: can the firmware tell "charger/USB plugged" and ideally "charging vs full" on the M5Paper? Check the
+   schematic (charger IC status pin, VBUS divider, any GPIO/ADC), M5Unified/M5EPD APIs, and experiment on the device.
+   Fallback heuristics (voltage above the resting curve, rising trend, USB-serial activity) with their failure modes.
+2. Then (after the architect picks): ui-designer specs the status-bar indicator and what the % shows while charging
+   (e.g. bolt icon + last resting %, or "charging" without %, "full" when done); firmware implements.
+
+## Files to touch
+- step 1: none (report in docs/tasks/assets/143-feasibility.txt); step 2: lib/power, status bar renderer, tests
+
+## Acceptance criteria
+- [ ] Step 1: a reliable detection method or a documented "not possible" with the best heuristic, evidence from the device.
+- [ ] Step 2: plugging in shows the indicator within one refresh; unplugging removes it; % never shows 100 % just
+      because the charge voltage is high.
+
+## Notes
