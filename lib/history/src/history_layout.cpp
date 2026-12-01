@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <cstdlib>
 
 namespace history {
 
@@ -95,6 +96,20 @@ int timeToX(int64_t t, int64_t start, int64_t end, int w) {
 
 int valueY(const GraphLayout& l, const Axis& a, double v) {
   return l.plot.bottom() - static_cast<int>(std::lround(a.frac(v) * l.plot.h));
+}
+
+int zeroLineY(const GraphLayout& l, const Axis& a) {
+  if (!l.labels || !(a.lo < 0 && a.hi > 0)) return -1;
+  const int y0 = valueY(l, a, 0);
+  return (y0 <= l.plot.y || y0 >= l.plot.bottom()) ? -1 : y0;
+}
+
+bool zeroLabelFits(const GraphLayout& l, int y0) {
+  for (int i = 0; i < 3; ++i) {
+    if (i == 1 && !l.yMidLabel) continue;
+    if (std::abs(l.yTickCy[i] - y0) < 24) return false;
+  }
+  return true;
 }
 
 namespace {
