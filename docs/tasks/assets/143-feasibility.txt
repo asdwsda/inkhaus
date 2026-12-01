@@ -1,0 +1,42 @@
+Task 143 step 1: charger / USB detection on M5Paper v1.1 (2026-12-01)
+
+Sources
+- M5EPD pin header (github m5stack/M5EPD src/M5EPD.h): only BAT_VOL=GPIO35 (ADC1), MAIN_PWR=2, EXT_PWR_EN=5, EPD_PWR_EN=23,
+  keys 37/38/39, ports A/B/C 25,32/26,33/18,19. No charge-status or VBUS pin is defined anywhere.
+- M5Unified 0.2.28 Power_Class.inl: board_M5Paper uses pmic_adc (_batAdcPin=35, ratio 2.0, EXT5V pin). isCharging() has no
+  branch for pmic_adc, so it returns is_charge_unknown (src/app_settings.cpp uses it: always "not charging" on this board).
+  The AW32001/IP5306/AXP/M5PM1 charger-status paths are other boards.
+- The charger sits on the VBUS->battery path without an MCU-visible status line (consistent with docs/ARCHITECTURE.md, 2026-11-02:
+  "M5Paper has no VBUS/charge signal"). I could not fetch the schematic PDF; the conclusion rests on the above plus the sweep below.
+
+Device test (throwaway sketch, docs/tasks/assets/143-feas-sketch.cpp.txt), USB plugged, battery ~4.23 V (full/CV):
+- I2C bus 21/22: 0x44 SHT30, 0x50 EEPROM, 0x51 RTC, 0x5D GT911. No PMIC/fuel gauge/charger.
+- vbat_mv (GPIO35 x2, 16-sample avg) = 4228..4230, flat over minutes.
+- GPIO3 (CH9102 TX line seen as RX) pulled down: usb_rx=1 stable (USB present) - the existing task 085 probe.
+- Digital sweep (pull-down vs pull-up) of 0,5,15-19,21-23,25-27,32-39: only the known signals (rocker 37/38/39 high, 36 touch INT
+  low, 27 BUSY low, 5 ext-5V low, 21/22 I2C pull-ups, 23 EPD power low) are driven; 17,18,19,25,26,32,33 float (expansion
+  ports). 34/36 read ADC 142 mV (floor), 39 3124 mV (rocker pull-up). No pin that could be a CHG/STAT line.
+  (4,12,13,14 = SD/SPI not swept; they carry the SD bus.)
+- ADC levels of expansion pins vary 1.0-2.6 V run to run = floating, noise.
+
+Conclusion
+- USB present: YES, reliable and already implemented (power::usbPresent(), GPIO3 pull-down probe, 3 ms; re-probed every 5 s).
+- Charging vs full: NOT directly detectable. Only heuristics on the battery voltage while USB is present.
+
+Heuristic proposal (for the architect)
+- "Plugged" = usbPresent(). While plugged, mV reads the charger output (4.2 V+ at CV, 4.23 here), not the cell, so the
+  percent is meaningless. Show "plugged/charging" plus the last resting percent (take it from the last unplugged sample,
+  kept in RTC/NVS), and never compute % from a plugged-in reading.
+- Charging vs full needs a voltage trend: CC phase < ~4.15 V rising; CV phase ~4.2 V. Full cannot be told from late CV
+  (both ~4.2 V and flat); with a 150-200 mA charger a mostly empty cell takes hours. Failure modes: after replug of a full
+  cell it looks "charging" (acceptable: label it "USB" / "plugged" not "charging"); a charger that is current-limited by a
+  weak USB port can read lower.
+- Safest UI: a plug/bolt symbol meaning "USB powered" with last resting %, and optionally "full" only when plugged and
+  vbat >= ~4.18 V for N minutes. Honest wording avoids claiming "charging".
+
+Open (needs the user, optional, ~5 min): an unplugged run to see how far vbat drops the moment USB is removed (the offset between
+charger-held voltage and resting voltage, which decides whether "full" can be inferred from the 4.2 V level).
+Steps: pio run -e feas143 (re-add the env from the sketch: build_src_filter -<*> +<../feas143/>, extends env:m5paper), flash
+with tools/device_lock.sh; wait 30 s; unplug USB for 3 min (device keeps logging to SD /feas143.log, main power held by GPIO2
+HIGH, screen unchanged); replug; tools/device_lock.sh tools/serial_capture.py --reset --seconds 6 dumps the log tail (usb_rx
+and vbat_mv per 5 s). Then flash m5paper-debug again.

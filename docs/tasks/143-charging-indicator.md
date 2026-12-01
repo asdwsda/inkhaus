@@ -23,3 +23,8 @@ is misleading (the charge voltage reads ~4.2 V).
       because the charge voltage is high.
 
 ## Notes
+- 2026-12-01 step 1 (assets/143-feasibility.txt): USB presence is detectable (`power::usbPresent()`, GPIO3 probe, task 085);
+  no charge-status pin, PMIC or fuel gauge, so charging vs full can't be told apart. On USB, vbat reads the charger
+  output (~4.23 V flat), hence the false 100 %. Decision (architect): the indicator means "on USB"; the % shows the last
+  resting value stored before plugging in (persist it), never a reading taken on USB. No "full" state. The skipped
+  unplugged test isn't needed: the battery test's first wakes after unplugging show the voltage drop.
