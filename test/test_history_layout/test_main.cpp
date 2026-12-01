@@ -283,6 +283,29 @@ static void test_offset_layout() {
   TEST_ASSERT_EQUAL(178, l.yTickCy[0]);
 }
 
+static Axis rangeAxis(double lo, double hi) { Axis a; a.lo = lo; a.hi = hi; return a; }
+
+void test_zero_line() {
+  const GraphLayout l = graphLayout(ChartType::Line, true);  // plot 186..426
+  TEST_ASSERT_EQUAL(346, zeroLineY(l, rangeAxis(-5, 10)));
+  TEST_ASSERT_EQUAL(346, zeroLineY(l, rangeAxis(-4, 8)));
+  TEST_ASSERT_EQUAL(-1, zeroLineY(l, rangeAxis(3, 20)));
+  TEST_ASSERT_EQUAL(-1, zeroLineY(l, rangeAxis(-10, -2)));
+  TEST_ASSERT_EQUAL(-1, zeroLineY(l, rangeAxis(0, 10)));   // at the axis
+  TEST_ASSERT_EQUAL(-1, zeroLineY(l, rangeAxis(-10, 0)));  // at the top edge
+  // spark layout: none
+  const GraphLayout sp = widgetGraphLayout(ChartType::Line, 400, 120, true);
+  TEST_ASSERT_FALSE(sp.labels);
+  TEST_ASSERT_EQUAL(-1, zeroLineY(sp, rangeAxis(-5, 10)));
+}
+
+void test_zero_label_fits() {
+  const GraphLayout l = graphLayout(ChartType::Line, true);
+  TEST_ASSERT_TRUE(zeroLabelFits(l, 346));
+  TEST_ASSERT_FALSE(zeroLabelFits(l, l.yTickCy[1] + 10));
+  TEST_ASSERT_FALSE(zeroLabelFits(l, l.plot.bottom() - 5));
+}
+
 int main(int, char**) {
   UNITY_BEGIN();
   RUN_TEST(test_rects);
@@ -303,5 +326,7 @@ int main(int, char**) {
   RUN_TEST(test_widget_layout_full);
   RUN_TEST(test_widget_layout_compact);
   RUN_TEST(test_offset_layout);
+  RUN_TEST(test_zero_line);
+  RUN_TEST(test_zero_label_fits);
   return UNITY_END();
 }

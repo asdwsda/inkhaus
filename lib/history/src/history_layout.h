@@ -58,6 +58,11 @@ Axis axis3(double dataMin, double dataMax, bool hasMin, double fixedMin, bool ha
 // Bar axis: starts at 0 (or the fixed min); top rounded up so the tallest bar plus a value label
 // (25 px above the bar) fits into plotH when `labels`.
 Axis barAxis(double maxValue, bool hasMin, double fixedMin, bool hasMax, double fixedMax, int plotH, bool labels);
+// Zero line of a line chart (task 140): row of value 0 when the axis range strictly contains 0 and the row is
+// strictly inside the plot (not on the top edge or the axis); -1 otherwise.
+int zeroLineY(const GraphLayout& l, const Axis& a);
+// Does a `0` y label at row y0 keep 24 px from every drawn tick label centre?
+bool zeroLabelFits(const GraphLayout& l, int y0);
 // Label for a tick/value: `decimals` digits (at least axis.decimals), no "-0".
 std::string formatValue(double v, int decimals);
 

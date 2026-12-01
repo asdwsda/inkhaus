@@ -77,6 +77,11 @@ bool drawLine(M5Canvas &c, const HistoryGraphInput &in, const GraphLayout &l, Tz
     const int y0 = valueY(l, a, k.max), y1 = valueY(l, a, k.min);
     c.fillRect(columnX(l, i), y0, 1, y1 - y0 + 1, HIST_GRID);
   }
+  const int zy = zeroLineY(l, a);  // under the polyline and dot, above grid and band
+  if (zy >= 0) {
+    hline(c, l.plot.x, zy, l.plot.w, HIST_MID);
+    if (zeroLabelFits(l, zy)) drawTextCy(c, Font::F18, "0", l.yLabelRight, zy, Align::Right, INK);
+  }
   int px = 0, py = 0;
   bool havePrev = false;
   for (int i = 0; i < n; ++i) {
