@@ -290,12 +290,12 @@ static std::vector<ValueLine> vl(const GraphLayout& l, double lo, double hi, int
 }
 
 void test_value_line_steps() {
-  TEST_ASSERT_FLOAT_WITHIN(1e-6f, 5f, valueLineStep(-4, 8));
-  TEST_ASSERT_FLOAT_WITHIN(1e-6f, 5f, valueLineStep(15, 28));
+  TEST_ASSERT_FLOAT_WITHIN(1e-6f, 5.0f, valueLineStep(-4, 8));
+  TEST_ASSERT_FLOAT_WITHIN(1e-6f, 5.0f, valueLineStep(15, 28));
   TEST_ASSERT_FLOAT_WITHIN(1e-6f, 0.2f, valueLineStep(20.1, 20.6));
-  TEST_ASSERT_FLOAT_WITHIN(1e-6f, 500f, valueLineStep(-50, 1050));
-  TEST_ASSERT_FLOAT_WITHIN(1e-6f, 500f, valueLineStep(0, 1000));
-  TEST_ASSERT_FLOAT_WITHIN(1e-6f, 0f, valueLineStep(1, 1));
+  TEST_ASSERT_FLOAT_WITHIN(1e-6f, 500.0f, valueLineStep(-50, 1050));
+  TEST_ASSERT_FLOAT_WITHIN(1e-6f, 500.0f, valueLineStep(0, 1000));
+  TEST_ASSERT_FLOAT_WITHIN(1e-6f, 0.0f, valueLineStep(1, 1));
 }
 
 void test_value_lines_rows_and_labels() {
