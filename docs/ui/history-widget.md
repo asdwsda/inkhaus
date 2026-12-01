@@ -53,6 +53,10 @@ Vertical budget (2x2, H = 220): header boxes 12..60; plot label box top 67.2 (ga
 
 - **Line** (default numeric): GRID band + 2 px INK polyline of the per-column `last` + INK dot r 5 on the newest value at the
   plot right edge. Y axis from data min/max padded 5 % (or `history.min/max`).
+  **Zero line** (task 140): when `ymin < 0 < ymax`, a 1 px MID horizontal line across the plot width at row
+  `y0 = 78 + round(ymax / (ymax - ymin) * ph)`; skipped when `y0` is 78 or 78+ph. Z-order: GRID, GRID band, zero line, polyline, dot.
+  No extra `0` Y label in the widget (labels only at max, min and, for ph >= 120, middle); a `0` label is added only when ph >= 120 and
+  `y0` is >= 24 px from every label centre. Spark layout: none. Details and mockup: history.md section 3.3.
 - **Step** (default on/off): a lane replaces the plot, no y axis and no y labels: lane (12, 76, W-24, 80), 2 px INK frame; on spans
   INK filled (min width 3 px), vertical GRID lines at ticks, tick marks MID 1..8 px below the lane, x labels at cy = 76 + 80 + 22 = 178
   (lane bottom + 22). No changes list (it does not fit); the header value shows the current state word. Taller widgets (H >= 336)

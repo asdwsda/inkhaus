@@ -97,6 +97,15 @@ which the entity was `unavailable`/`unknown` draws no line and no band; a 4 px h
 labels with the widget `decimals`; the axis may be rounded outward to values that keep the labels short (mockup: 19.0 / 21.5 / 24.0).
 Data below the label region of fixed `min/max` is clipped to the plot edge.
 
+**Zero line (task 140, line charts only; not step, bar or spark).** When the y range strictly contains 0 (`ymin < 0 < ymax`), draw a
+1 px MID (level 8) horizontal line across the full plot width at row `y0 = plot_top + round(ymax / (ymax - ymin) * plot_h)` (the same
+value-to-row mapping as the polyline; round half up). Skip it when `y0 == plot_top` or `y0 == plot_top + plot_h` (it would hide
+under the top grid line or the axis). Z-order: GRID lines, GRID band, **zero line**, 2 px polyline, dot, so the data stays on top
+and the line is not hidden by the band. It replaces the GRID line when `y0` equals the middle tick row. Label: when the zero row is
+at least 24 px from every tick label centre, add a `0` Y label (F18, INK, right edge at the Y label edge, cy = `y0`); otherwise no
+label. Generic for every numeric sensor. Mockup: `docs/ui/experiments/history-line-zero-landscape.svg` (-4..8 degC, plot 186..426,
+`y0` = 186 + round(8/12 * 240) = 346).
+
 **Step (on/off, default for binary_sensor).** A lane (full inner width, height 96) replaces the plot: portrait (32, 372, 452, 96), landscape
 (56, 186, 824, 96), 2 px INK frame. Time spans where the entity was on (open) are INK filled, off is PAPER; any span narrower than 3 px is
 drawn 3 px wide so a short event stays visible. Vertical grid (GRID) behind the fills at the x ticks, tick marks (MID) 1..7 px below the lane,
