@@ -34,3 +34,15 @@ the voltage-to-% mapping is poor at the low end.
   commit after 139), Debug log on, Sleep mode Deep sleep, updates 6 h, picks the ch11 AP (137). GT911 stays
   awake in sleep (139: its sleep can't be undone without an EN reset). On return (~2026-11-30): plug in, pull
   wakelog.csv + debug.log (tools/wakelog.py, wake the device first), check 131/132/138 lines, then do this task.
+- 2026-12-01 wakelog (assets/135-wakelog-1201.csv, summary assets/135-test-period.txt):
+  - `low_battery` sessions at **3864 mV** (11-29 11:57) and **3778 mV** (11-30 05:58): far above kLowBatteryMv 3300,
+    so the device shut itself off at roughly half charge. Most likely the learned limit (079) was raised by the
+    BROWNOUT resets at **4046 mV** (11-28 23:58) and **3948 mV** (11-29 06:00). Confirm from the code and debug.log.
+  - Brownouts at ~4.0 V during scheduled wakes (Wi-Fi TX peak?): investigate the cause. A brownout at high voltage
+    must not raise the low-battery limit.
+  - Every 6 h slot wakes twice, ~2 min apart (xx:58 and xx:00, both `scheduled`, both with Wi-Fi): the RTC alarm
+    seems to fire early and reschedule. This doubles the wake energy. Fix it in this task if cheap, otherwise file a new task.
+  - The last button boot hit a TASK_WDT reset right afterwards (2026-12-01, epoch 0, on USB power).
+  - User 12-01: the battery % jumps back and forth when switching tabs (a load-dependent reading). It should show a
+    resting/filtered value.
+  - debug.log pull timed out twice (the device sleeps, or the file is large).

@@ -1,0 +1,42 @@
+11-27 12:00 rtc_alarm scheduled 4102 5503 ok DEEPSLEEP,TIMER,0x0,3,deepsleep_hold,1,339,13936,0
+- rtc_alarm boot 4128 1903 none DEEPSLEEP,TIMER,0x0,4,deepsleep_hold,0,0,0,0
+11-27 17:50 rtc_alarm scheduled 4118 5516 ok DEEPSLEEP,TIMER,0x0,4,deepsleep_hold,1,322,13982,0
+- rtc_alarm boot 4104 1903 none DEEPSLEEP,TIMER,0x0,5,deepsleep_hold,0,0,0,0
+11-27 18:00 rtc_alarm scheduled 4054 5332 ok DEEPSLEEP,TIMER,0x0,5,deepsleep_hold,1,292,13907,0
+- rtc_alarm boot 3998 1903 none DEEPSLEEP,TIMER,0x0,6,deepsleep_hold,0,0,0,0
+11-27 23:58 rtc_alarm scheduled 4024 5598 ok DEEPSLEEP,TIMER,0x0,6,deepsleep_hold,1,356,13955,0
+- rtc_alarm boot 4036 1903 none DEEPSLEEP,TIMER,0x0,7,deepsleep_hold,0,0,0,0
+11-28 00:00 rtc_alarm scheduled 4000 5279 ok DEEPSLEEP,TIMER,0x0,7,deepsleep_hold,1,285,13880,0
+- rtc_alarm boot 3984 1903 none DEEPSLEEP,TIMER,0x0,8,deepsleep_hold,0,0,0,0
+11-28 05:58 rtc_alarm scheduled 3888 5772 ok DEEPSLEEP,TIMER,0x0,8,deepsleep_hold,1,305,13912,0
+- rtc_alarm boot 4004 1903 none DEEPSLEEP,TIMER,0x0,9,deepsleep_hold,0,0,0,0
+11-28 06:00 rtc_alarm scheduled 3992 5655 ok DEEPSLEEP,TIMER,0x0,9,deepsleep_hold,1,283,13837,0
+- rtc_alarm boot 3950 1903 none DEEPSLEEP,TIMER,0x0,10,deepsleep_hold,0,0,0,0
+11-28 11:58 rtc_alarm scheduled 3912 5709 ok DEEPSLEEP,TIMER,0x0,10,deepsleep_hold,1,438,13872,0
+- rtc_alarm boot 3946 1903 none DEEPSLEEP,TIMER,0x0,11,deepsleep_hold,0,0,0,0
+11-28 12:00 rtc_alarm scheduled 3888 6316 ok DEEPSLEEP,TIMER,0x0,11,deepsleep_hold,1,413,13794,0
+- rtc_alarm boot 4072 1906 none DEEPSLEEP,TIMER,0x0,12,deepsleep_hold,0,0,0,0
+11-28 17:58 rtc_alarm scheduled 4026 5521 ok DEEPSLEEP,TIMER,0x0,12,deepsleep_hold,1,306,13843,0
+- rtc_alarm boot 4110 1902 none DEEPSLEEP,TIMER,0x0,13,deepsleep_hold,0,0,0,0
+11-28 18:00 rtc_alarm scheduled 4068 5236 ok DEEPSLEEP,TIMER,0x0,13,deepsleep_hold,1,363,13754,0
+- cold_boot boot 4046 671 none BROWNOUT,UNDEFINED,0x0,1,none,0,0,0,0
+11-28 23:58 cold_boot interactive 4026 22254 ok BROWNOUT,UNDEFINED,0x0,1,none,1,331,13759,0
+- rtc_alarm boot 4036 1906 none DEEPSLEEP,TIMER,0x0,2,deepsleep_hold,0,0,0,0
+11-29 00:00 rtc_alarm scheduled 4036 5445 ok DEEPSLEEP,TIMER,0x0,2,deepsleep_hold,1,472,13670,0
+- rtc_alarm boot 3952 1906 none DEEPSLEEP,TIMER,0x0,3,deepsleep_hold,0,0,0,0
+11-29 05:57 rtc_alarm scheduled 3974 5662 ok DEEPSLEEP,TIMER,0x0,3,deepsleep_hold,1,341,13716,0
+- cold_boot boot 3948 676 none BROWNOUT,UNDEFINED,0x0,1,none,0,0,0,0
+11-29 06:00 cold_boot interactive 3916 22185 ok BROWNOUT,UNDEFINED,0x0,1,none,1,241,13626,0
+- rtc_alarm boot 3954 1908 none DEEPSLEEP,TIMER,0x0,2,deepsleep_hold,0,0,0,0
+11-29 11:57 rtc_alarm low_battery 3864 3026 none DEEPSLEEP,TIMER,0x0,2,deepsleep_hold,0,0,0,0
+- button boot 3970 1909 none POWERON,UNDEFINED,0x0,1,poweroff,0,0,0,0
+11-29 20:11 button interactive 3926 24267 ok POWERON,UNDEFINED,0x0,1,poweroff,1,464,13736,0
+- rtc_alarm boot 3868 1935 none DEEPSLEEP,TIMER,0x0,2,deepsleep_hold,0,0,0,0
+11-29 23:59 rtc_alarm scheduled 3864 5690 ok DEEPSLEEP,TIMER,0x0,2,deepsleep_hold,1,357,13728,0
+- rtc_alarm boot 3894 1906 none DEEPSLEEP,TIMER,0x0,3,deepsleep_hold,0,0,0,0
+11-30 00:00 rtc_alarm scheduled 3894 5232 ok DEEPSLEEP,TIMER,0x0,3,deepsleep_hold,1,315,13639,0
+- rtc_alarm boot 3826 1907 none DEEPSLEEP,TIMER,0x0,4,deepsleep_hold,0,0,0,0
+11-30 05:58 rtc_alarm low_battery 3778 2863 none DEEPSLEEP,TIMER,0x0,4,deepsleep_hold,0,0,0,0
+- button boot 4354 19946 none POWERON,UNDEFINED,0x0,1,poweroff,0,0,0,1
+- cold_boot boot 4354 691 none TASK_WDT,UNDEFINED,0x0,1,none,0,0,0,1
+- cold_boot boot 4354 1949 none POWERON,UNDEFINED,0x0,1,none,0,0,0,1
