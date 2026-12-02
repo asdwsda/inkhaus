@@ -15,3 +15,6 @@ test-firmware/
 .progress/
 tools/cam.env
 include/build_info_gen.h
+
+# Security reports (private)
+.security/

@@ -134,5 +134,7 @@ the same files, device, or unfinished implementation.
 - Security gate (user, 2026-12-02): run `security-officer` on the outgoing commits before every
   `git push` (batch pushes so one review covers several commits); push only on PASS or PASS WITH NOTES.
   Before starting a release (version bump, tag), run its full-project audit; release only after it
-  passes. A BLOCK goes to the user if it involves a secret already on the remote.
+  passes. A BLOCK goes to the user if it involves a secret already on the remote. Security reports
+  stay private (user, 2026-12-02): `.security/` is gitignored; no findings in tracked files, task
+  files or commit messages (fix commits get neutral messages).
 - Shell style: write variables as `"${variable}"`.
