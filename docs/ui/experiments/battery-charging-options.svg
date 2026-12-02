@@ -90,7 +90,7 @@
 <rect x="298" y="298" width="20" height="16" fill="#000"/>
 <rect x="332" y="301" width="4" height="10" fill="#000"/>
 </g>
-<polygon id="w-7-bolt" points="365.7,297.0 358.0,306.9 363.5,306.9 361.3,314.6 370.1,303.6 364.6,303.6 367.9,297.0" fill="#000"/>
+<polygon id="w-7-bolt" points="366,297 358,307 363,307 361,315 370,304 365,304 368,297" fill="#000"/>
 </g>
 <g id="w-8">
 <rect id="w-8-frame" x="476" y="272" width="160" height="68" fill="none" stroke="none"/>

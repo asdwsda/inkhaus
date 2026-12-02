@@ -335,9 +335,21 @@ Portrait: body (428,17,36,20), inner (430,19,32,16), nub (464,22,4,10).
 Landscape: body (848,22,36,20), inner (850,24,32,16), nub (884,27,4,10).
 At 78 %: fw = 25.
 
-At <= 15 % the level fill is replaced by an "!" glyph; charging draws a bolt in
-the body. The percent text is always shown. (Critical-battery screen: system
-screen, not specified here.)
+At <= 15 % the level fill is replaced by an "!" glyph (on battery only).
+
+**On USB (task 143, variant C, mockup `docs/ui/experiments/battery-charging-options.svg` row C):**
+the indicator means "USB power present" (not charging vs full; there is no "full" state). A **bolt
+replaces the percent text** in the percent slot; the icon is drawn as usual (5.4 table) with the
+level fill of the **last resting percent stored before plugging in** (never a reading taken on USB).
+Bolt: solid INK polygon, 12 x 18 px, top-left (tx, ty) = (percent right edge - 34, cy - 9), points
+relative to (tx, ty): (8,0) (0,10) (5,10) (3,18) (12,7) (7,7) (10,0). Portrait tx = 490, ty = 18
+(right edge 524, cy 27); landscape tx = 910, ty = 23 (right edge 944, cy 32). Nothing else is drawn
+in the percent rect; it is part of the Settings hit area as before. The "!" glyph is not drawn on
+USB. If no resting value is known yet (fresh boot on USB, nothing stored), the body is drawn
+with an empty level (no fill) plus the bolt; the first resting reading replaces it. Plugging in or
+unplugging redraws only the battery cluster (portrait (412, 0, 112, 54), landscape (832, 4, 112, 56))
+with `epd_fastest` (INK/PAPER only), within one refresh; unplugging restores the percent text.
+Rocker and touch unchanged.
 
 **Tap on the battery cluster opens Settings** (hit kind `settings`, layout.md
 section 6). This is the touch path to Settings; the rocker path is a long push.
