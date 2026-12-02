@@ -43,13 +43,17 @@ power::ResetKind kindOf(esp_reset_reason_t r) {
 
 }  // namespace
 
-void begin(bool learning, int32_t battery_mv) {
+void begin(bool learning, int32_t battery_mv, bool usb) {
   {
     NvsSettingsStore store("batlearn");
     if (store.begin()) {
       g_st = power::load_learn(store);
       store.end();
     }
+  }
+  if (usb) {
+    wakelog::logf("BOOT: battery_limit_mv=%ld learned=%d\n", (long)limit(learning), learned(learning) ? 1 : 0);
+    return;
   }
   const bool rtcValid = g_rtcLast.magic == kMagic;
   const int32_t last = power::pick_last_mv(rtcValid, g_rtcLast.mv, g_st.last_mv);

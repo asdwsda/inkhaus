@@ -15,6 +15,7 @@ enum class Link { None, ConnectingWifi, Fetching, Online, Offline, AuthError, De
 
 struct StatusInfo {
   int batteryPct = 100;
+  bool usb = false;  // task 143: USB power present: bolt instead of the percent text, resting-percent fill
   Link link = Link::None;
   // Refresh label (one line in portrait, two in landscape); outdated = clock icon after it (STYLE.md 5.3).
   std::string label1, label2;

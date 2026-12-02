@@ -17,7 +17,7 @@ constexpr int64_t kMinAlarmLeadS = 60;
 constexpr int64_t kEarlyWakeSlackS = 600;  // after a scheduled wake the next alarm is >= this far away (task 135)
 
 // Battery below kLowBatteryMv -> LowBattery; RtcAlarm -> ScheduledRefresh; else Interactive.
-Session decide_session(WakeReason reason, int32_t battery_mv, int32_t limit_mv = kLowBatteryMv);
+Session decide_session(WakeReason reason, int32_t battery_mv, int32_t limit_mv = kLowBatteryMv, bool usb = false);
 
 // Idle timer. Feed it the current time on every call (fake time friendly).
 // Sleep is due when:
@@ -101,6 +101,11 @@ private:
 
 // The one place for the low-battery test. limit_mv is the effective (learned or default) limit, task 079.
 inline bool below_low_battery(int32_t mv, int32_t limit_mv = kLowBatteryMv) { return mv < limit_mv; }
+
+// Task 143: on USB the stored resting value is shown, never a live reading, so USB is never "low".
+inline bool is_low_battery(bool usb, int32_t mv, int32_t limit_mv = kLowBatteryMv) {
+    return !usb && below_low_battery(mv, limit_mv);
+}
 
 // Piecewise-linear Li-ion curve, monotonic, clamped to 0..100.
 int battery_percent(int32_t mv);

@@ -89,6 +89,7 @@ int32_t utcOffsetAt(int64_t epoch);
 void appLog(const std::string &line);
 int batteryPercent();
 int32_t batteryMv();
+bool usbShown();  // task 143: USB power present (status bar bolt)
 int32_t batteryLimitMv();
 bool landscape();
 extern bool g_keepStatus;

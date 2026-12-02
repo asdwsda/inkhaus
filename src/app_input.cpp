@@ -27,8 +27,8 @@ bool keepAwake(uint32_t now) {
     g_usbSampleMs = now;
     power::set_usb_probe(sleepwake::probeUsbRx());  // task 085: re-probe to catch an unplug
     const int32_t mv = batteryMv();
-    batterylimit::sample(mv);
-    if (power::stay_awake(g_settings, power::usbPresent()) && power::below_low_battery(mv, batteryLimitMv())) {
+    if (!power::usbPresent()) batterylimit::sample(mv);  // task 143: never a USB reading
+    if (power::stay_awake(g_settings, power::usbPresent()) && power::is_low_battery(power::usbPresent(), mv, batteryLimitMv())) {
       lowBatterySleep();  // mid-session guard: stop staying awake (task 081)
       return false;
     }

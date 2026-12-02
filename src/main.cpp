@@ -43,8 +43,8 @@ void setup() {
       store.end();
     }
   }
-  batterylimit::begin(s.learn_battery, batteryMv());  // task 079: records a brownout event, logs the limit
-  const power::Session kind = power::decide_session(g_wake, batteryMv(), batteryLimitMv());
+  batterylimit::begin(s.learn_battery, batteryMv(), power::usbPresent());  // task 079: records a brownout event, logs the limit
+  const power::Session kind = power::decide_session(g_wake, batteryMv(), batteryLimitMv(), power::usbPresent());
   g_scheduled = kind == power::Session::ScheduledRefresh;
   wakelog::setEnabled(s.debug_log);
   // Early wake feedback (task 058): a touch/rocker wake that finds our sleep badge on the panel clears it
