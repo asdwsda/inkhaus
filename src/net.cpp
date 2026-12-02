@@ -66,12 +66,8 @@ uint32_t g_connectMs = 0;
 uint32_t g_startMs = 0;
 ConnectBudget g_budget;  // task 080: total connect time per begin(), over all stages
 
-void logSsid(const char *phase) {  // length + first 2 chars only
-    // SSID only as length + first 2 chars; never the password.
-    char pre[3] = {0, 0, 0};
-    for (int i = 0; i < 2 && i < (int)g_cfg.ssid.size(); ++i) pre[i] = g_cfg.ssid[i];
-    wakelog::logf("NET: phase=%s profile=%d ssid_len=%u ssid_pre=%s\n", phase, g_active,
-                  (unsigned)g_cfg.ssid.size(), pre);
+void logSsid(const char *phase) {  // length only; never SSID characters, BSSID or password
+    wakelog::logf("NET: phase=%s profile=%d ssid_len=%u\n", phase, g_active, (unsigned)g_cfg.ssid.size());
 }
 
 void slotKey(int idx, char *out) { snprintf(out, 8, "rec%d", idx); }
