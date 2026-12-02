@@ -17,6 +17,8 @@ An e-ink remote for Home Assistant, running on an M5Stack M5Paper (ESP32,
 - `firmware-dev` (Sonnet 5.5) implements one task at a time.
 - `tester` (Sonnet 5.5) independently verifies changes against
   their acceptance criteria.
+- `security-officer` (Sonnet 5.5) reviews changes for security issues
+  before every push, and audits the whole project before every release.
 
 ### Planning and architectural escalation
 
@@ -129,4 +131,8 @@ the same files, device, or unfinished implementation.
   treat it as secret and don't read it.
 - Pushing (user, 2026-11-02): agents never `git push`. The architect (main session) may push branches
   and tags. Force-push and deleting remote branches, tags or releases only with the user's permission.
+- Security gate (user, 2026-12-02): run `security-officer` on the outgoing commits before every
+  `git push` (batch pushes so one review covers several commits); push only on PASS or PASS WITH NOTES.
+  Before starting a release (version bump, tag), run its full-project audit; release only after it
+  passes. A BLOCK goes to the user if it involves a secret already on the remote.
 - Shell style: write variables as `"${variable}"`.

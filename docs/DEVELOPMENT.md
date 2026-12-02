@@ -52,7 +52,7 @@ Dev tip: Settings > Sleep & wake > Keep awake = On USB stays set on the dev devi
   `PLATFORMIO_BUILD_FLAGS='-DFW_VERSION=\"<older>\"' pio run -e m5paper-debug -t upload` (the `#ifndef` in
   `include/version.h` lets the flag win), Settings > Tools > Firmware > Yes, install; the device must reboot into the
   release, log `OTA: healthy` and show "Updated from <older>". The local test server only exercises plain HTTP.
-- Release checklist: bump `include/version.h`, `tools/flasher/Cargo.toml` and CHANGELOG. The release must contain
+- Release checklist: first run the `security-officer` full-project audit (report in docs/reviews/security/), then bump `include/version.h`, `tools/flasher/Cargo.toml` and CHANGELOG. The release must contain
   `firmware.bin` and `manifest.json`, or devices won't see the update. Pre-releases are ignored by the device.
 
 ## Repository layout
