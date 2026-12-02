@@ -11,7 +11,7 @@ namespace app_logic {
 
 // ---- wake-up -------------------------------------------------------------------------------------
 
-enum class ResetKind { PowerOn, DeepSleep, Software, Crash, External, Other };
+enum class ResetKind { PowerOn, DeepSleep, Software, Crash, External, Brownout, Other };
 // What woke the ESP32 from deep sleep (ext0 = touch INT GPIO36, ext1 = rocker push GPIO38).
 enum class WakePin { None, Touch, Rocker, Timer, Other };
 
@@ -20,18 +20,23 @@ struct WakeInput {
   WakePin pin = WakePin::None;  // only meaningful after DeepSleep
   bool rtc_alarm_flag = false;  // BM8563 alarm/timer flag was set at boot
   bool slept_marker = false;    // NVS marker written right before the previous power-off / sleep
+  // Task 142: the previous sleep armed the timer wake and the RTC_NOINIT marker survived (magic ok). UNVERIFIED that RTC
+  // memory survives a brownout on this board (the crash counter and battery_limit rely on the same); without it the
+  // brownout boot is a cold boot as before.
+  bool timer_sleep_marker = false;
 };
 
 // PowerOn: alarm flag -> RtcAlarm; else the marker (we powered off) -> Button; else ColdBoot (first
 // power-up, flashing, USB plugged in).
 // DeepSleep: Touch pin -> Touch, Rocker pin -> Button, Timer (or the alarm flag) -> RtcAlarm, else Unknown.
+// Brownout: a timer sleep was pending (timer_sleep_marker) -> RtcAlarm (the scheduled session runs, task 142), else ColdBoot.
 // Software / Crash / External / Other: ColdBoot (a restart is not a wake from sleep).
 power::WakeReason classifyWake(const WakeInput &in);
 const char *wakeName(power::WakeReason r);
 
 // The frozen panel image is ours (deep-sleep wake, or a power-off wake: PowerOn with a wake reason other than
 // ColdBoot, i.e. the sleep marker or the BM8563 alarm flag was set). Such a start keeps the image: no splash.
-bool wokeFromSleep(ResetKind reset, power::WakeReason wake);
+bool wokeFromSleep(ResetKind reset, power::WakeReason wake);  // also a brownout that interrupted a timer wake
 // Task 091: the saved tab is restored after a sleep wake (timer, touch, rocker, RTC alarm, power-off) and also after a
 // restart in the middle of a session (software restart, crash/watchdog, brownout and other resets: ResetKind::Other), which
 // otherwise fell back to the first tab. Not after the reset button or a real cold boot (they start on the first tab).
