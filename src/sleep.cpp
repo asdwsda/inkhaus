@@ -31,6 +31,11 @@ const char *kKeyMarker = "m", *kKeyInd = "ind", *kKeyPath = "sp", *kKeyNext = "n
 // Survives deep sleep (not a power-off): the last sleep found the board still powered (USB).
 RTC_DATA_ATTR int8_t g_usbAtSleepRtc = -1;
 
+// Task 142: set right before a deep sleep with a timer wake, cleared at the next boot. RTC_NOINIT so that it is not
+// reinitialised by a non-deep-sleep reset (UNVERIFIED whether the RTC domain keeps it through a brownout).
+constexpr uint32_t kTimerMagic = 0x7131E142u;
+RTC_NOINIT_ATTR uint32_t g_timerSleepMagic;
+
 app_logic::ResetKind g_resetKind = app_logic::ResetKind::Other;
 power::WakeReason g_wakeReason = power::WakeReason::ColdBoot;
 app_logic::Indicator g_stored = app_logic::Indicator::None;
@@ -48,6 +53,7 @@ app_logic::ResetKind resetKind() {
     case ESP_RST_TASK_WDT:
     case ESP_RST_WDT: return app_logic::ResetKind::Crash;
     case ESP_RST_EXT: return app_logic::ResetKind::External;
+    case ESP_RST_BROWNOUT: return app_logic::ResetKind::Brownout;
     default: return app_logic::ResetKind::Other;
   }
 }
@@ -124,6 +130,8 @@ power::WakeReason detect() {
   app_logic::WakeInput in;
   in.reset = resetKind();
   in.pin = in.reset == app_logic::ResetKind::DeepSleep ? wakePin() : app_logic::WakePin::None;
+  in.timer_sleep_marker = g_timerSleepMagic == kTimerMagic;
+  g_timerSleepMagic = 0;
   in.rtc_alarm_flag = M5.Rtc.isEnabled() && M5.Rtc.getIRQstatus();
   uint8_t ind = 0;
   int64_t nx = 0;
@@ -324,6 +332,7 @@ void enter(const power::SleepPlan &planIn, power::Session session, int64_t nowEp
     // ESP32 ext1 has no "any low": one pin with ALL_LOW is "this pin low" (ext0 is taken by the touch INT).
     esp_sleep_enable_ext1_wakeup(1ULL << kPinRockerPush, ESP_EXT1_WAKEUP_ALL_LOW);
   }
+  g_timerSleepMagic = sp.wake_timer_s ? kTimerMagic : 0;
   if (sp.wake_timer_s) esp_sleep_enable_timer_wakeup(uint64_t(*sp.wake_timer_s) * 1000000ULL);
 #ifdef GT911_SLEEP_TEST
   esp_sleep_enable_timer_wakeup(20ULL * 1000000ULL);

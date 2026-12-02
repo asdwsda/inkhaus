@@ -557,6 +557,25 @@ void test_098_updates_on_interactive_debt_waits_for_scheduled_wake() {
   TEST_ASSERT_FALSE(s.debt);
 }
 
+void test_brownout_after_timer_sleep_is_scheduled() {  // task 142
+  WakeInput w = in(ResetKind::Brownout);
+  w.timer_sleep_marker = true;
+  const WakeReason r = classifyWake(w);
+  TEST_ASSERT_EQUAL(int(WakeReason::RtcAlarm), int(r));
+  TEST_ASSERT_EQUAL(int(power::Session::ScheduledRefresh), int(power::decide_session(r, 4000)));
+  TEST_ASSERT_TRUE(wokeFromSleep(ResetKind::Brownout, r));
+  TEST_ASSERT_TRUE(restoreTabWanted(ResetKind::Brownout, r));
+  TEST_ASSERT_FALSE(splashWanted(ResetKind::Brownout, r));
+  // low battery still wins
+  TEST_ASSERT_EQUAL(int(power::Session::LowBattery), int(power::decide_session(r, 3000)));
+  // no marker (brownout in a session, or RTC memory lost): as before, cold boot, interactive
+  const WakeReason c = classifyWake(in(ResetKind::Brownout));
+  TEST_ASSERT_EQUAL(int(WakeReason::ColdBoot), int(c));
+  TEST_ASSERT_FALSE(wokeFromSleep(ResetKind::Brownout, c));
+  TEST_ASSERT_TRUE(restoreTabWanted(ResetKind::Brownout, c));
+  TEST_ASSERT_EQUAL(int(power::Session::Interactive), int(power::decide_session(c, 4000)));
+}
+
 int main() {
   UNITY_BEGIN();
   RUN_TEST(test_ext1_empty_mask_is_rocker);
@@ -564,6 +583,7 @@ int main() {
   RUN_TEST(test_wake_power_on);
   RUN_TEST(test_splash_and_kept_image);
   RUN_TEST(test_wake_deep_sleep);
+  RUN_TEST(test_brownout_after_timer_sleep_is_scheduled);
   RUN_TEST(test_restore_tab_decision);
   RUN_TEST(test_wake_restarts_are_not_wakes);
   RUN_TEST(test_session_kind_from_wake);

@@ -19,18 +19,21 @@ power::WakeReason classifyWake(const WakeInput &in) {
           return in.rtc_alarm_flag ? R::RtcAlarm : R::Unknown;
         default: return R::Unknown;
       }
+    case ResetKind::Brownout: return in.timer_sleep_marker ? R::RtcAlarm : R::ColdBoot;
     default: return R::ColdBoot;
   }
 }
 
 bool wokeFromSleep(ResetKind reset, power::WakeReason wake) {
   if (reset == ResetKind::DeepSleep) return true;
+  if (reset == ResetKind::Brownout) return wake == power::WakeReason::RtcAlarm;
   return reset == ResetKind::PowerOn && wake != power::WakeReason::ColdBoot;
 }
 
 bool restoreTabWanted(ResetKind reset, power::WakeReason wake) {
   if (wokeFromSleep(reset, wake)) return true;
-  return reset == ResetKind::Software || reset == ResetKind::Crash || reset == ResetKind::Other;
+  return reset == ResetKind::Software || reset == ResetKind::Crash || reset == ResetKind::Brownout ||
+         reset == ResetKind::Other;
 }
 
 bool splashWanted(ResetKind reset, power::WakeReason wake) {
