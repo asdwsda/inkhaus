@@ -121,7 +121,7 @@ void manualSleep() {
 bool batteryTooLowForWifi() {
   const int32_t mv = batteryMv();
   if (!power::usbPresent()) batterylimit::sample(mv);  // task 143
-  return power::below_low_battery(mv, batteryLimitMv());
+  return power::is_low_battery(power::usbPresent(), mv, batteryLimitMv());
 }
 
 // Battery below the limit at wake: no session, no network. A plain notice, no alarm, power off.

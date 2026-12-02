@@ -379,6 +379,15 @@ void test_low_battery_helper() {
     TEST_ASSERT_FALSE(below_low_battery(kLowBatteryMv));
 }
 
+void test_low_battery_usb() {
+    TEST_ASSERT_FALSE(is_low_battery(true, 3000, 3300));
+    TEST_ASSERT_TRUE(is_low_battery(false, 3000, 3300));
+    TEST_ASSERT_FALSE(is_low_battery(false, 3300, 3300));
+    TEST_ASSERT_EQUAL(Session::Interactive, decide_session(WakeReason::Touch, 3000, 3300, true));
+    TEST_ASSERT_EQUAL(Session::LowBattery, decide_session(WakeReason::Touch, 3000, 3300, false));
+    TEST_ASSERT_EQUAL(Session::ScheduledRefresh, decide_session(WakeReason::RtcAlarm, 3000, 3300, true));
+}
+
 void test_usb_at_sleep_flag() {
     TEST_ASSERT_FALSE(power::usbAtSleep());
     power::set_usb_at_sleep(true);
@@ -503,6 +512,7 @@ int main() {
     RUN_TEST(test_no_refresh_alarm_while_staying_awake);
     RUN_TEST(test_gate_feed_rate_limited);
     RUN_TEST(test_low_battery_helper);
+    RUN_TEST(test_low_battery_usb);
     RUN_TEST(test_usb_at_sleep_flag);
     RUN_TEST(test_usb_present_probe_first);
     RUN_TEST(test_battery_level);

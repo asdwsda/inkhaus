@@ -7,7 +7,8 @@ namespace batterylimit {
 
 // Call once in setup(), after the settings are loaded and before the session is chosen. Classifies the reset
 // (BROWNOUT / TASK_WDT / PANIC on battery), records an event, saves, logs `battery_limit_mv=<n> learned=<0|1>`.
-void begin(bool learning, int32_t battery_mv);
+// usb: the battery value is the stored resting one, so no event is learned from it and nothing is stored (task 143).
+void begin(bool learning, int32_t battery_mv, bool usb = false);
 // Limit in force right now (3300 when learning is off or nothing learned).
 int32_t limit(bool learning);
 bool learned(bool learning);
