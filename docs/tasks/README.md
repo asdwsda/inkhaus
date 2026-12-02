@@ -142,7 +142,7 @@
 | 141 | [Round-value grid lines in history graphs](141-history-value-lines.md) | done | 140 |
 | 142 | [Brownout resets right after a timer wake](142-wake-brownout.md) | PC part done, device check pending | 135 |
 | 143 | [Charging indicator and honest battery percent](143-charging-indicator.md) | PC part done, device check pending | 135 |
-| 144 | [Baseline security audit](144-security-baseline-audit.md) | todo (after restart) | none |
+| 144 | [Baseline security audit](144-security-baseline-audit.md) | done | none |
 
 ## Open items (not yet tasks, 2026-10-30)
 - 035: measure standby current before deciding on GT911 sleep (research in 035 Notes; no safe wake found).

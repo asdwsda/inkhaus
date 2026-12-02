@@ -1,6 +1,6 @@
 # 144: Baseline security audit
 
-Status: todo (run after the next session restart, when the security-officer agent type is loaded)
+Status: done (2026-12-02; report private in .security/)
 Depends on: none
 UI spec: none
 Needs device: no
