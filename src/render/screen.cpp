@@ -56,7 +56,7 @@ void drawStatusBar(M5Canvas &c, const uistate::AppState &app, const StatusInfo &
     drawTextCy(c, Font::F18, "demo mode", 16, cy, Align::Left, INK);
   }
   // Battery: explicit rectangles (STYLE.md 5.4).
-  const std::string pctText = std::to_string(std::clamp(st.batteryPct, 0, 100)) + "%";
+  const std::string pctText = st.usb ? std::string() : std::to_string(std::clamp(st.batteryPct, 0, 100)) + "%";
   const int pctRight = land ? 944 : 524;
   // STYLE.md 5.1: the percent sits right of the nub with a 4 px gap (nub ends at bx + 40, text rect
   // starts 4 px later). The built-in font is wider than the mockup's: if "100%" would come closer,
@@ -69,7 +69,21 @@ void drawStatusBar(M5Canvas &c, const uistate::AppState &app, const StatusInfo &
   const int fw = int((32 * std::clamp(st.batteryPct, 0, 100) + 50) / 100);
   c.fillRect(bx + 2, by + 2, fw, 16, INK);
   c.fillRect(bx + 36, by + 5, 4, 10, INK);
-  drawTextCy(c, Font::F18, pctText, pctRight, cy, Align::Right, INK);
+  if (st.usb) {
+    // Task 143 variant C (UNVERIFIED look): solid bolt in the percent slot, STYLE.md 5.4.
+    const int tx = pctRight - 34, ty = cy - 9;
+    // Polygon (8,0) (0,10) (5,10) (3,18) (12,7) (7,7) (10,0) as five triangles.
+    auto tri = [&](int ax, int ay, int bx2, int by2, int cx2, int cy2) {
+      c.fillTriangle(tx + ax, ty + ay, tx + bx2, ty + by2, tx + cx2, ty + cy2, INK);
+    };
+    tri(8, 0, 10, 0, 7, 7);
+    tri(8, 0, 7, 7, 5, 10);
+    tri(8, 0, 0, 10, 5, 10);
+    tri(5, 10, 7, 7, 12, 7);
+    tri(5, 10, 12, 7, 3, 18);
+  } else {
+    drawTextCy(c, Font::F18, pctText, pctRight, cy, Align::Right, INK);
+  }
   c.fillRect(0, land ? 65 : 54, land ? 960 : 540, 2, INK);  // landscape rule y=65..66, below the 64 px bar
 }
 

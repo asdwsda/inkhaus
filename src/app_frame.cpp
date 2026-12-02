@@ -15,6 +15,7 @@ static app_logic::WakeUpdating g_wakeUpd;
 static bool g_staleShown = false;
 
 void updateStatus() {
+  g_status.usb = usbShown();  // task 143
   g_status.batteryPct = batteryPercent();
   using P = app_logic::Phase;
   P phase = P::Demo;

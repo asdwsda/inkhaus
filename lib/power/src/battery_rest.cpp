@@ -21,3 +21,19 @@ void RestingBattery::push(int32_t mv) {
 }
 
 }  // namespace power
+
+namespace power {
+
+int32_t pick_resting_mv(bool usb, int32_t live_mv, int32_t stored_mv) {
+    if (usb) return stored_mv > 0 ? stored_mv : 0;
+    return live_mv > 0 ? live_mv : (stored_mv > 0 ? stored_mv : 0);
+}
+
+bool should_store_rest_mv(bool usb, int32_t stored_mv, int32_t mv) {
+    if (usb || mv <= 0) return false;
+    if (stored_mv <= 0) return true;
+    const int32_t d = mv > stored_mv ? mv - stored_mv : stored_mv - mv;
+    return d >= kRestStoreDeltaMv;
+}
+
+}  // namespace power

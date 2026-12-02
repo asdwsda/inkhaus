@@ -21,6 +21,8 @@ public:
     // True when one more sample is wanted: always while empty, then once per kRestIntervalS.
     bool due(int32_t now_s) const { return n_ == 0 || now_s - last_s_ >= kRestIntervalS || now_s < last_s_; }
     void mark(int32_t now_s) { last_s_ = now_s; }
+    // Forget all samples (after an unplug: readings from before are stale, take fresh ones).
+    void clear() { n_ = 0; head_ = 0; }
 
 private:
     int32_t buf_[kRestSamples] = {};
@@ -28,5 +30,13 @@ private:
     int head_ = 0;
     int32_t last_s_ = 0;
 };
+
+// Task 143: on USB the pin voltage is the charger output (~4.2 V flat), never a battery reading. The voltage
+// the app uses is the live resting median when NOT on USB (0 = none yet falls back to the stored value), and the
+// stored resting value (last one taken off USB, 0 = unknown) when on USB. Returns 0 when nothing is known.
+int32_t pick_resting_mv(bool usb, int32_t live_mv, int32_t stored_mv);
+// Persist a new resting value only off USB and when it moved by >= kRestStoreDeltaMv (cheap NVS writes).
+constexpr int32_t kRestStoreDeltaMv = 15;
+bool should_store_rest_mv(bool usb, int32_t stored_mv, int32_t mv);
 
 }  // namespace power

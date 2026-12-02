@@ -29,6 +29,36 @@ void cycle(BatteryLearn& st) {
 }
 }  // namespace
 
+void test_resting_selection_ignores_usb() {
+    // off USB: live median wins, stored is the fallback
+    TEST_ASSERT_EQUAL_INT32(3900, pick_resting_mv(false, 3900, 3800));
+    TEST_ASSERT_EQUAL_INT32(3800, pick_resting_mv(false, 0, 3800));
+    TEST_ASSERT_EQUAL_INT32(0, pick_resting_mv(false, 0, 0));
+    // on USB: the live value (charger ~4230) is never used
+    TEST_ASSERT_EQUAL_INT32(3800, pick_resting_mv(true, 4230, 3800));
+    TEST_ASSERT_EQUAL_INT32(0, pick_resting_mv(true, 4230, 0));
+}
+
+void test_resting_store_rule() {
+    TEST_ASSERT_FALSE(should_store_rest_mv(true, 3800, 4230));  // never on USB
+    TEST_ASSERT_FALSE(should_store_rest_mv(false, 3800, 0));
+    TEST_ASSERT_TRUE(should_store_rest_mv(false, 0, 3800));     // nothing stored yet
+    TEST_ASSERT_FALSE(should_store_rest_mv(false, 3800, 3810)); // small change: no write
+    TEST_ASSERT_TRUE(should_store_rest_mv(false, 3800, 3785));
+    TEST_ASSERT_TRUE(should_store_rest_mv(false, 3800, 3815));
+}
+
+void test_resting_clear() {
+    RestingBattery r;
+    r.push(3800);
+    r.push(3810);
+    r.clear();
+    TEST_ASSERT_EQUAL_INT(0, r.count());
+    TEST_ASSERT_TRUE(r.due(0));
+    r.push(3700);
+    TEST_ASSERT_EQUAL_INT32(3700, r.mv());
+}
+
 void setUp() {}
 void tearDown() {}
 
@@ -299,6 +329,9 @@ int main() {
     RUN_TEST(test_event_classification);
     RUN_TEST(test_last_mv_store_rule);
     RUN_TEST(test_recharge_clears_stored_last_mv);
+    RUN_TEST(test_resting_selection_ignores_usb);
+    RUN_TEST(test_resting_store_rule);
+    RUN_TEST(test_resting_clear);
     RUN_TEST(test_percent_scaled);
     RUN_TEST(test_single_sag_is_not_low_battery);
     RUN_TEST(test_resting_median_and_timing);

@@ -120,7 +120,7 @@ void manualSleep() {
 
 bool batteryTooLowForWifi() {
   const int32_t mv = batteryMv();
-  batterylimit::sample(mv);
+  if (!power::usbPresent()) batterylimit::sample(mv);  // task 143
   return power::below_low_battery(mv, batteryLimitMv());
 }
 
