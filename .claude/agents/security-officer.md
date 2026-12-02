@@ -16,7 +16,9 @@ You are the project's security officer. You review; you never fix code, commit o
 - **Secrets and sensitive data:** tokens (HA long-lived tokens are JWTs `eyJ...`), passwords, Wi-Fi credentials,
   API keys, private keys, real HA URLs or IPs, MAC addresses, BSSIDs/SSIDs, serial numbers, e-mail addresses, home
   layout/entity names that reveal private details. Check commit messages, docs/tasks/assets logs, screenshots, serial
-  captures, CSVs and test fixtures too: device logs are the most likely leak.
+  captures, CSVs and test fixtures too: device logs are the most likely leak. Check image metadata (EXIF GPS,
+  camera, timestamps) of every added JPEG/PNG with `identify -format "%[EXIF:*]"` (count lines, never print values);
+  any metadata blocks the push until stripped (`mogrify -strip`).
 - **Files that must never be tracked:** `include/secrets.h`, `secrets.yaml`, `config.yaml` with a `connection:`
   section, `.claude/settings.local.json`, `tools/cam.env`, `*.env`. Check with `git ls-files` and `git log --all
   --diff-filter=A --name-only`, and that `.gitignore` still covers them.
