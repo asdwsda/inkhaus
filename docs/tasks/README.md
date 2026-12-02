@@ -140,7 +140,7 @@
 | 139 | [GT911 sleep in rocker-only modes (experiment)](139-gt911-sleep-experiment.md) | done, not adopted | 138 |
 | 140 | [Zero line in history graphs](140-history-zero-line.md) | done | none |
 | 141 | [Round-value grid lines in history graphs](141-history-value-lines.md) | done | 140 |
-| 142 | [Brownout resets right after a timer wake](142-wake-brownout.md) | todo | 135 |
+| 142 | [Brownout resets right after a timer wake](142-wake-brownout.md) | PC part done, device check pending | 135 |
 | 143 | [Charging indicator and honest battery percent](143-charging-indicator.md) | PC part done, device check pending | 135 |
 | 144 | [Baseline security audit](144-security-baseline-audit.md) | todo (after restart) | none |
 
