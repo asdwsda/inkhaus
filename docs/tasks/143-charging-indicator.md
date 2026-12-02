@@ -1,6 +1,6 @@
 # 143: Charging indicator and honest battery percent while charging
 
-Status: todo (step 2: implement variant C)
+Status: PC part done, device check pending (after the battery test)
 Depends on: 135
 UI spec: docs/ui/STYLE.md 5.4 "On USB (task 143, variant C)"; docs/ui/experiments/battery-charging-options.svg (row C)
 Needs device: yes
