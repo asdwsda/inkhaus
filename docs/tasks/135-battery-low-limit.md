@@ -55,3 +55,7 @@ the voltage-to-% mapping is poor at the low end.
 - 2026-12-01 review (tester): no blocking bugs. Accepted trade-off: a worn cell that browns out at 3.6-4.0 V is never
   learned (only the crash counter stops a brownout loop). The boot median filters noise, not a boot-time sag.
   Remaining: full-charge device run (no shutdown above ~10 %), then calibrate the % curve from that log. Brownout cause: task 142.
+- 2026-12-02: battery test 2 started: full charge (on USB since 12-01), fw 3917a2f debug (135 + 142 + 143), Deep sleep,
+  updates 6 h, Debug log on. On return: plug in, `tools/wakelog.py --settle 14` for wakelog.csv and debug.log, then check
+  135 (no shutdown above ~10 %, calibrate the curve), 142 (brownout rows: `wake=rtc_alarm session=scheduled`), 143 (bolt
+  on USB, % back after unplug).
