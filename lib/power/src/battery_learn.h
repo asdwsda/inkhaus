@@ -11,7 +11,7 @@
 
 namespace power {
 
-constexpr int32_t kMinLimitMv = 3300;
+constexpr int32_t kMinLimitMv = 3550;  // task 146: = kLowBatteryMv; test 2 browned out at ~3.55 V
 constexpr int32_t kMaxLimitMv = 3650;  // task 135: 3900 let two 4.0 V brownouts shut the device off at half charge
 constexpr int32_t kEventMaxMv = 3600;  // task 135: a brownout/crash above this is not a battery event (USB, glitch)
 constexpr int32_t kMarginMv = 50;

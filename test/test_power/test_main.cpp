@@ -155,7 +155,14 @@ void test_alarm_local_offset() {
 
 void test_battery_percent() {
     TEST_ASSERT_EQUAL(0, battery_percent(0));
+    TEST_ASSERT_EQUAL(0, battery_percent(3550));
     TEST_ASSERT_EQUAL(0, battery_percent(3300));
+    TEST_ASSERT_EQUAL(kLowBatteryMv, 3550);
+    // Task 146: battery test 2 data (rested boot readings).
+    TEST_ASSERT_INT_WITHIN(5, 25, battery_percent(3720));
+    TEST_ASSERT_INT_WITHIN(5, 12, battery_percent(3630));
+    TEST_ASSERT_INT_WITHIN(5, 5, battery_percent(3570));
+    TEST_ASSERT_INT_WITHIN(5, 88, battery_percent(4100));
     TEST_ASSERT_EQUAL(100, battery_percent(4200));
     TEST_ASSERT_EQUAL(100, battery_percent(5000));
     int prev = 0;
@@ -182,9 +189,16 @@ void test_scheduled_wake_skips_early_boundary() {
 }
 
 void test_battery_curve_calibrated() {
+    TEST_ASSERT_EQUAL(0, battery_percent(3550));
     TEST_ASSERT_EQUAL(0, battery_percent(3300));
+    TEST_ASSERT_EQUAL(kLowBatteryMv, 3550);
+    // Task 146: battery test 2 data (rested boot readings).
+    TEST_ASSERT_INT_WITHIN(5, 25, battery_percent(3720));
+    TEST_ASSERT_INT_WITHIN(5, 12, battery_percent(3630));
+    TEST_ASSERT_INT_WITHIN(5, 5, battery_percent(3570));
+    TEST_ASSERT_INT_WITHIN(5, 88, battery_percent(4100));
     TEST_ASSERT_EQUAL(100, battery_percent(4200));
-    TEST_ASSERT_TRUE(battery_percent(3600) <= 6);   // 3.6 V is nearly empty
+    TEST_ASSERT_TRUE(battery_percent(3600) <= 9);   // 3.6 V is nearly empty
     TEST_ASSERT_TRUE(battery_percent(3800) >= 35 && battery_percent(3800) <= 45);
     TEST_ASSERT_TRUE(battery_percent(4000) >= 75 && battery_percent(4000) <= 82);
     // no jump bigger than 3 % per 10 mV anywhere (the old curve fell 72 -> 4 % in 17 h)

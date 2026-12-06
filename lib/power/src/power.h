@@ -11,7 +11,7 @@ namespace power {
 enum class WakeReason { ColdBoot, Button, RtcAlarm, Touch, Unknown };
 enum class Session { Interactive, ScheduledRefresh, LowBattery };
 
-constexpr int32_t kLowBatteryMv = 3300;
+constexpr int32_t kLowBatteryMv = 3550;
 constexpr int32_t kIdleHardCapS = 120;
 constexpr int64_t kMinAlarmLeadS = 60;
 constexpr int64_t kEarlyWakeSlackS = 600;  // after a scheduled wake the next alarm is >= this far away (task 135)

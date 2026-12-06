@@ -1,6 +1,6 @@
 # 146: Calibrate the battery % curve and the default low-battery limit
 
-Status: in-progress
+Status: done
 Depends on: 135, 145
 UI spec: none
 Needs device: no (calibration from logs; checked in the next battery test)
@@ -20,9 +20,11 @@ Out of scope: brownout cause (142), runtime improvements.
 - lib/power/src/power.h, battery_learn.*, the % curve source, tests
 
 ## Acceptance criteria
-- [ ] Default limit ~3550 mV; learned-limit bounds still consistent (native tests).
-- [ ] % curve within ~5 points of the test 2 data at 3.72/3.63/3.57 V (native test with those points).
-- [ ] Curve monotonic, 0 % at the limit, 100 % at full (existing tests updated).
-- [ ] `pio test -e native` and `pio run` pass.
+- [x] Default limit ~3550 mV; learned-limit bounds still consistent (native tests).
+- [x] % curve within ~5 points of the test 2 data at 3.72/3.63/3.57 V (native test with those points).
+- [x] Curve monotonic, 0 % at the limit, 100 % at full (existing tests updated).
+- [x] `pio test -e native` and `pio run` pass.
 
 ## Notes
+Done: limit 3550, curve refit, tests green, pio run OK (rerun native).
+- 2026-12-06 review (tester): PASS WITH NOTES. Leftovers for a later cleanup: "3300 default" comments in src/app_core.cpp:165 and src/battery_limit.h:12; no native test for loading a stored limit below 3550 (code discards it). Device check: battery test 3 (release build) should power off cleanly near 3550 mV.

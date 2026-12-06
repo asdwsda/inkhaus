@@ -68,12 +68,12 @@ bool StayAwakeGate::feed_due(const settings::Settings& s, bool usb_powered, int6
 }
 
 int battery_percent(int32_t mv) {
-    // Typical resting Li-ion discharge curve (task 135, UNVERIFIED against this cell: the old curve gave
-    // 72 -> 4 % within 17 h). 0 % at 3300 mV; steep below 3.7 V, flat in the middle.
+    // Task 146: fitted to the battery test 2 rested boot readings (6 h cadence, ~1 %/h): 3.72 V ~ 25 %,
+    // 3.63 V ~ 12 %, 3.57 V ~ 5 %. 0 % at the 3550 mV default limit (kLowBatteryMv); flat in the middle.
     struct Pt { int32_t mv; int pct; };
-    static const Pt curve[] = {{3300, 0},  {3500, 2},  {3600, 5},  {3690, 10}, {3730, 20}, {3770, 30},
-                               {3800, 40}, {3840, 50}, {3870, 60}, {3910, 65}, {3950, 70}, {3980, 75},
-                               {4020, 80}, {4080, 85}, {4110, 90}, {4150, 95}, {4200, 100}};
+    static const Pt curve[] = {{3550, 0},  {3570, 5},  {3630, 12}, {3700, 20}, {3720, 25}, {3780, 38},
+                               {3840, 50}, {3910, 62}, {3980, 73}, {4040, 80}, {4100, 88}, {4150, 94},
+                               {4200, 100}};
     constexpr int n = sizeof(curve) / sizeof(curve[0]);
     if (mv <= curve[0].mv) return 0;
     if (mv >= curve[n - 1].mv) return 100;

@@ -64,7 +64,7 @@ void tearDown() {}
 
 void test_brownout_gives_limit_plus_margin() {
     BatteryLearn st;
-    TEST_ASSERT_EQUAL_INT32(3300, effective_limit(st, true));
+    TEST_ASSERT_EQUAL_INT32(3550, effective_limit(st, true));
     record_event(st, 3530);
     TEST_ASSERT_EQUAL_INT32(3580, effective_limit(st, true));
     TEST_ASSERT_TRUE(is_learned(st, true));
@@ -72,23 +72,23 @@ void test_brownout_gives_limit_plus_margin() {
 
 void test_mean_of_recent_events() {
     BatteryLearn st;
-    record_event(st, 3450);
-    record_event(st, 3500);
-    record_event(st, 3550);
-    TEST_ASSERT_EQUAL_INT32(3550, effective_limit(st, true));  // mean 3500 + 50
+    record_event(st, 3520);
+    record_event(st, 3560);
+    record_event(st, 3600);
+    TEST_ASSERT_EQUAL_INT32(3610, effective_limit(st, true));  // mean 3560 + 50
     cycle(st);
-    record_event(st, 3400);  // cycles 0 and 1 both count: (3450+3500+3550+3400)/4 = 3475
-    TEST_ASSERT_EQUAL_INT32(3525, effective_limit(st, true));
+    record_event(st, 3540);  // cycles 0 and 1 both count: (3520+3560+3600+3540)/4 = 3555
+    TEST_ASSERT_EQUAL_INT32(3605, effective_limit(st, true));
     cycle(st);
-    record_event(st, 3350);  // cycle 0 dropped: (3400+3350)/2 = 3375
-    TEST_ASSERT_EQUAL_INT32(3425, effective_limit(st, true));
+    record_event(st, 3500);  // cycle 0 dropped: (3540+3500)/2 = 3520
+    TEST_ASSERT_EQUAL_INT32(3570, effective_limit(st, true));
 }
 
 void test_replay_one_discharge() {
     BatteryLearn st;
     // Task 135: the 4.0 V / 3.9 V brownouts of the 2026-11 battery test are no events at all.
     const int32_t ev[] = {4046, 3948, 3600, 3560, 3520, 3480};
-    const int32_t want[] = {3300, 3300, 3650, 3630, 3610, 3590};
+    const int32_t want[] = {3550, 3550, 3650, 3630, 3610, 3590};
     for (int i = 0; i < 6; ++i) {
         record_event(st, ev[i]);
         TEST_ASSERT_EQUAL_INT32(want[i], effective_limit(st, true));
@@ -100,12 +100,12 @@ void test_bounds() {
     BatteryLearn st;
     record_event(st, 3990);  // above kEventMaxMv: ignored
     TEST_ASSERT_EQUAL_INT(0, st.n_events);
-    TEST_ASSERT_EQUAL_INT32(3300, effective_limit(st, true));
+    TEST_ASSERT_EQUAL_INT32(3550, effective_limit(st, true));
     record_event(st, 3600);
     TEST_ASSERT_EQUAL_INT32(3650, effective_limit(st, true));
     BatteryLearn lo;
     record_event(lo, 2900);
-    TEST_ASSERT_EQUAL_INT32(3300, effective_limit(lo, true));
+    TEST_ASSERT_EQUAL_INT32(3550, effective_limit(lo, true));
     record_event(lo, 0);  // ignored
     TEST_ASSERT_EQUAL_INT(1, lo.n_events);
     BatteryLearn bad;
@@ -122,15 +122,15 @@ void test_lower_event_lowers_limit() {
 
 void test_slow_decay_per_eventless_cycle() {
     BatteryLearn st;
-    record_event(st, 3550);  // 3600
+    record_event(st, 3600);  // 3650
     cycle(st);               // the cycle with the event: no decay
+    TEST_ASSERT_EQUAL_INT32(3650, effective_limit(st, true));
+    cycle(st);
     TEST_ASSERT_EQUAL_INT32(3600, effective_limit(st, true));
     cycle(st);
     TEST_ASSERT_EQUAL_INT32(3550, effective_limit(st, true));
-    cycle(st);
-    TEST_ASSERT_EQUAL_INT32(3500, effective_limit(st, true));
     for (int i = 0; i < 50; ++i) cycle(st);
-    TEST_ASSERT_EQUAL_INT32(3300, effective_limit(st, true));  // floor
+    TEST_ASSERT_EQUAL_INT32(3550, effective_limit(st, true));  // floor
 }
 
 void test_cycle_needs_discharge_and_two_full_readings() {
@@ -165,7 +165,7 @@ void test_short_usb_plugin_does_not_end_cycle() {
 void test_learning_off_gives_default_and_keeps_values() {
     BatteryLearn st;
     record_event(st, 3530);
-    TEST_ASSERT_EQUAL_INT32(3300, effective_limit(st, false));
+    TEST_ASSERT_EQUAL_INT32(3550, effective_limit(st, false));
     TEST_ASSERT_FALSE(is_learned(st, false));
     TEST_ASSERT_EQUAL_INT32(3580, effective_limit(st, true));  // restored
 }
@@ -207,7 +207,7 @@ void test_recharge_clears_stored_last_mv() {
 }
 
 void test_percent_scaled() {
-    TEST_ASSERT_EQUAL_INT(battery_percent(3700), battery_percent_scaled(3700, 3300));
+    TEST_ASSERT_EQUAL_INT(battery_percent(3700), battery_percent_scaled(3700, 3550));
     TEST_ASSERT_EQUAL_INT(0, battery_percent_scaled(3800, 3800));
     TEST_ASSERT_EQUAL_INT(0, battery_percent_scaled(3700, 3800));
     TEST_ASSERT_EQUAL_INT(100, battery_percent_scaled(4200, 3800));
@@ -254,7 +254,7 @@ void test_persistence_heals_old_high_events() {
     BatteryLearn r = load_learn(m);
     TEST_ASSERT_EQUAL_INT(0, r.n_events);
     TEST_ASSERT_EQUAL_INT32(0, r.limit_mv);
-    TEST_ASSERT_EQUAL_INT32(3300, effective_limit(r, true));
+    TEST_ASSERT_EQUAL_INT32(3550, effective_limit(r, true));
     m.d["nev"] = 3;  // a real low event next to a bad one keeps only the real one
     m.d["em2"] = 3500;
     m.d["ec2"] = 0;
@@ -295,7 +295,7 @@ void test_resting_median_and_timing() {
 }
 
 void test_percent_zero_at_limit_full_at_4200() {
-    for (int32_t lim : {3300, 3450, 3650}) {
+    for (int32_t lim : {3550, 3600, 3650}) {
         TEST_ASSERT_EQUAL_INT(0, battery_percent_scaled(lim, lim));
         TEST_ASSERT_EQUAL_INT(100, battery_percent_scaled(4200, lim));
         int prev = 0;
