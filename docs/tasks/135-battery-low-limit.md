@@ -59,3 +59,4 @@ the voltage-to-% mapping is poor at the low end.
   updates 6 h, Debug log on. On return: plug in, `tools/wakelog.py --settle 14` for wakelog.csv and debug.log, then check
   135 (no shutdown above ~10 %, calibrate the curve), 142 (brownout rows: `wake=rtc_alarm session=scheduled`), 143 (bolt
   on USB, % back after unplug).
+- 2026-12-06: test 2 done (assets/135-test2-analysis.txt): no early shutdown, 3.6-3.9 days, death by brownout at ~3.55 V with limit 3300. Curve and default limit: task 146. Next battery test: release build.

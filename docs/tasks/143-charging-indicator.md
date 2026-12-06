@@ -28,3 +28,4 @@ is misleading (the charge voltage reads ~4.2 V).
   output (~4.23 V flat), hence the false 100 %. Decision (architect): the indicator means "on USB"; the % shows the last
   resting value stored before plugging in (persist it), never a reading taken on USB. No "full" state. The skipped
   unplugged test isn't needed: the battery test's first wakes after unplugging show the voltage drop.
+- 2026-12-06 user: on USB the screen shows the charging bolt (not 0 %).
