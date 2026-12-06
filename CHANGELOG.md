@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.5.0 - 2026-12-06
+
+Includes everything from 1.5.0-rc1 and 1.5.0-rc2 below.
+
+### Changes
+- History graphs show a zero line and round-value grid lines.
+- Charging indicator: on USB the battery shows a bolt instead of a load-dependent percent.
+- Battery percent is taken from a resting reading and follows a curve calibrated on this device's cell;
+  it no longer jumps when switching tabs.
+
+### Fixes
+- The device no longer powers itself off at about half charge: brownouts no longer raise the low-battery limit,
+  and the limit (default 3.55 V, learned 3.55-3.65 V) is judged on a resting reading.
+- The device no longer keeps powering off while it is charging after the battery ran empty.
+- A brownout on a scheduled wake no longer runs a full interactive session.
+- Each scheduled update wakes once instead of twice.
+- Fewer DNS lookups per wake.
+
 ## 1.5.0-rc2 - 2026-11-27
 
 Pre-release for testing; not offered as an over-the-air update. Instant taps and the wake look are checked
