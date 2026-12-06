@@ -36,4 +36,8 @@ bool should_store_rest_mv(bool usb, int32_t stored_mv, int32_t mv) {
     return d >= kRestStoreDeltaMv;
 }
 
+bool should_clear_rest_mv(bool usb, bool charging, bool power_on_reset) {
+    return usb && (charging || power_on_reset);
+}
+
 }  // namespace power

@@ -456,6 +456,17 @@ void test_low_battery_sleeps_at_once() {
   TEST_ASSERT_EQUAL((int)power::Session::LowBattery, (int)find(c, C::Sleep)->session);
 }
 
+// Task 145: the same low reading on USB (a stale stored value) must start a normal session.
+void test_low_reading_on_usb_is_no_low_battery_session() {
+  Driver d;
+  auto c = d.send(Event::start(WakeReason::Button, 3094, d.st, 0, 0, true, 3610));
+  TEST_ASSERT_EQUAL(0, count(c, C::Sleep));
+  TEST_ASSERT_EQUAL(1, count(c, C::ConnectWifi));
+  Driver e;  // off USB the learned limit decides
+  c = e.send(Event::start(WakeReason::Button, 3500, e.st, 0, 0, false, 3610));
+  TEST_ASSERT_EQUAL(1, count(c, C::Sleep));
+}
+
 void test_hard_cap_with_hanging_request() {
   Driver d;
   d.start();
@@ -1209,6 +1220,7 @@ int main(int, char**) {
   RUN_TEST(test_user_action_after_auth_error_marks_failed_no_connect);
   RUN_TEST(test_scheduled_wake_wifi_failure_no_retry_on_action);
   RUN_TEST(test_t019_initial_fetch_stale_state_retries);
+  RUN_TEST(test_low_reading_on_usb_is_no_low_battery_session);
   RUN_TEST(test_t019_tap_during_initial_fetch);
   RUN_TEST(test_t019_service_done_wrong_state_first_fetch_error);
   return UNITY_END();

@@ -307,6 +307,22 @@ void test_percent_zero_at_limit_full_at_4200() {
     }
 }
 
+// Task 145: a stored resting value is stale after a power-on reset on USB and while charging; off USB never.
+void test_stale_rest_cleared() {
+    TEST_ASSERT_TRUE(should_clear_rest_mv(true, false, true));
+    TEST_ASSERT_TRUE(should_clear_rest_mv(true, true, false));
+    TEST_ASSERT_FALSE(should_clear_rest_mv(true, false, false));
+    TEST_ASSERT_FALSE(should_clear_rest_mv(false, true, true));
+    // cleared (0) on USB: nothing stored, so no value that could look low
+    TEST_ASSERT_EQUAL_INT32(0, pick_resting_mv(true, 0, 0));
+}
+
+// Task 145: low reading + USB -> no low-battery session, at any limit.
+void test_low_reading_usb_never_low() {
+    TEST_ASSERT_TRUE(decide_session(WakeReason::Button, 3094, 3610, true) == Session::Interactive);
+    TEST_ASSERT_TRUE(decide_session(WakeReason::Button, 3094, 3610, false) == Session::LowBattery);
+}
+
 void test_decide_session_uses_limit() {
     TEST_ASSERT_TRUE(decide_session(WakeReason::Button, 3800, 3880) == Session::LowBattery);
     TEST_ASSERT_TRUE(decide_session(WakeReason::Button, 3800) == Session::Interactive);
@@ -339,6 +355,8 @@ int main() {
     RUN_TEST(test_persistence_heals_old_high_events);
     RUN_TEST(test_persistence_roundtrip);
     RUN_TEST(test_persistence_ignores_garbage);
+    RUN_TEST(test_stale_rest_cleared);
+    RUN_TEST(test_low_reading_usb_never_low);
     RUN_TEST(test_decide_session_uses_limit);
     return UNITY_END();
 }

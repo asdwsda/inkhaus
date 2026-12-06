@@ -7,9 +7,11 @@ namespace session {
 // ---- Event factories ------------------------------------------------------------------
 
 Event Event::start(power::WakeReason r, int32_t mv, const settings::Settings& s,
-                   int64_t epoch_s, int32_t utc_offset_s) {
+                   int64_t epoch_s, int32_t utc_offset_s, bool usb, int32_t limit_mv) {
   Event e;
   e.type = Type::Start;
+  e.usb = usb;
+  e.limit_mv = limit_mv;
   e.wake_reason = r;
   e.battery_mv = mv;
   e.settings = s;
@@ -134,7 +136,7 @@ void SessionMachine::on_start(const Event& e, int64_t now, std::vector<Command>&
   start_ms_ = now;
   epoch_s_ = e.epoch_s;
   utc_offset_s_ = e.utc_offset_s;
-  kind_ = power::decide_session(e.wake_reason, e.battery_mv);
+  kind_ = power::decide_session(e.wake_reason, e.battery_mv, e.limit_mv, e.usb);  // task 145: USB is never low battery
   idle_ = power::IdleTimer(settings_.idle_timeout_s);
   idle_.start(0);
   if (kind_ == power::Session::LowBattery) {

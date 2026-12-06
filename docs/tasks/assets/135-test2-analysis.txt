@@ -1,0 +1,39 @@
+Battery test 2 analysis (fw 3917a2f debug, Deep sleep, 6 h updates). Sources: 135-wakelog-1206.csv rows 1061-1122, 135-debug-1206.log lines ~25150-26570.
+Percent = firmware curve (lib/power/src/power.cpp: 3300=0, 3500=2, 3600=5, 3690=10, 3770=30, 3840=50, 3910=65, 3980=75, 4080=85, 4200=100).
+
+START: 12-02 09:26 (flash, USB until then), first rows 4100 mV (~88 %; boot rows before were 4200-4240 on USB).
+LAST GOOD ROW: 12-05 23:58 rtc_alarm scheduled, 3560 mV (~4 %), battery_limit_mv=3300 learned=0 all test long.
+DEATH: between 12-05 23:58 and the 12-06 06:00 alarm (alarm_at=1796533200). RTC was lost (epoch 0), so the exact time is unknown.
+  First row after: cold_boot reset=BROWNOUT, 3096 mV (row 1116), BOOT: reset_reason_early=brownout, battery_event_mv=3560 rtc_valid=0,
+  low_battery_mv=3094 -> low_battery=1, notice "Battery low", SLEEP mode=poweroff. Probably a brownout at the 06:00 wake (Wi-Fi load).
+  The firmware did NOT shut down by itself while healthy: limit was 3300 mV, 3560 mV never reached it. Death was a brownout; reading 3094 mV was
+  under load/after sag. Stop was well below 10 % (~4 % at last reading, 10 % = 3690 mV). Same lesson as test 1 (shutdown at 3778 mV = ~35 %
+  when limit was 3900 and the device was still fine): the thresholds are the problem in both directions.
+LEARNED LIMIT logged: battery_limit_mv=3610 learned=1 (event 3560 + 50, within kMax 3650). Only learned after the death.
+HOURS/CHARGE: 86.5 h to last good row, <= ~92 h to death (3.6-3.85 days). From 4100 mV (88 %) to 3560 mV (4 %) = ~84 % in 86.5 h = ~0.97 %/h
+  (about 6 mV/h average; 10 mV/h at the start, flat 3.7-3.9 V middle, 11 mV/h at the end). Includes 15 scheduled wakes (~5.5 s each, 1 per 6 h
+  ~ 15 slots) plus ~12 interactive button sessions (23-170 s each, 12-02/03/05); interactive use is a big share of the drain, so pure standby is better.
+  Test 1 comparison: ran from 11-26ish to shutdown 11-30 05:58 at 3778 mV (limit 3900 too high), so its hours-per-charge is a lower bound only.
+
+CURVE DATA (mV; boot = 2 s after wake from deep sleep, before Wi-Fi; sched = end of 5.5 s session, after Wi-Fi/refresh). Rest-ish values = boot.
+ 12-02 12:00 4100/4116 | 17:58 4078/4076 | 23:58 4036/4034 | 12-03 05:58 3972/3922 | 11:59 3914/3926 | 17:58 3892/3856
+ 12-03 23:54 3838/3822 | 12-04 05:58 3732/3786 | 11:58 3754/3762 | 17:59 3728/3770 | 23:58 3720/3716
+ 12-05 05:58 3720/3704 | 11:58 3696/3670 | 17:57 3626/3660 | 23:58 3568/3560 | ~12-06 06:00 dead, 3096 (brownout, loaded)
+ Hours since start (09:26): 2.6=4100, 8.5=4078, 14.5=4036, 20.5=3972, 26.5=3914, 32.5=3892, 38.5=3838, 44.5=3732, 50.5=3754, 56.5=3728,
+ 62.5=3720, 68.5=3720, 74.5=3696, 80.5=3626, 86.5=3568. Sag after interactive sessions is 40-110 mV (e.g. 12-05 12:46 3584 right after
+ 12:44 3698; 12-03 11:11 3820 vs 3914 boot). Use boot-row (rested, wake) values for calibration; sched/interactive rows read 10-100 mV low or noisy.
+ Observation: 3.7 V (10 % on the current curve) was reached at ~70 h (12-05 ~05:58); real remaining life from there ~16-22 h = 20-25 % of the
+ charge, so 10 % on the curve is ~3.6 V, and ~3.56 V is the true "about empty" for a 6-h cadence. Curve is too optimistic below 3.7 V by ~10-15 %.
+ The data are consistent with: 3.72 V ~ 25 %, 3.63 V ~ 12 %, 3.57 V ~ 5 %.
+
+(142) BROWNOUT rows with wake=rtc_alarm session=scheduled: exactly one: row 1082/1083, 12-03 18:46, 3802/3874 mV, reset BROWNOUT, boot count 1,
+  rtc_flag=0 slept=-, reset_reason_early=brownout, no scheduled alarm was due (next alarm 12-04 00:00). Wake-reason misclassified as rtc_alarm; the
+  user pressed the rocker at 18:47 (row 1085), so a rocker/load transient at 3.8 V is the likely trigger. No other brownout until the end-of-life ones.
+  Other brownouts in the file are earlier (before this test).
+(143) Charging/USB: after the death, USB boots (rows 1118-1122): BOOT: charging=2 with battery_mv=3802 and 4182 (charged), yet low_battery
+  stays sticky: SLEEP mode=poweroff ... battery_mv=3094 low_battery=1 (stale 3094 value, limit 3610) -> poweroff loop on USB (task 145). Row 1118
+  cold_boot BROWNOUT 3778, 1120 button poweron 4182, last row 1122 cold_boot 4348 (marker=0, charged, boots normally). No charging curve beyond that.
+DOUBLE WAKE: gone. All 15 scheduled slots 12-02 12:00 .. 12-05 23:58 are single (boot row + scheduled row share one boot counter); test 1 had
+  pairs 17:50/18:00, 23:58/00:00 etc. Note slot drift: wakes at :58 (2 min early) and 11:59/23:54 once; fine.
+WDT/CRASH: none during the test (rows 1062-1115 all DEEPSLEEP/TIMER or EXT1, crash_count=0). TASK_WDT/PANIC rows are in the pre-test flashing
+  phase (rows 1044-1060, 12-02 morning, epoch 0, USB) and earlier tests; crash_count>0 lines in the log are before line 25150.

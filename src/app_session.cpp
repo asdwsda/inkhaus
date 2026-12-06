@@ -52,7 +52,8 @@ void startSession(uint32_t now, bool restart) {
   logMem("session_start");
   // The offset is taken now (local time at planning time); the machine plans the wake-up from it.
   if (!restart) g_sessionWake = g_firstSession ? g_wake : power::WakeReason::Button;
-  g_drv->start(g_sessionWake, batteryMv(), g_settings, utcOffsetAt(session_glue::wallClock()), now);
+  g_drv->start(g_sessionWake, batteryMv(), g_settings, utcOffsetAt(session_glue::wallClock()), now,
+               power::usbPresent(), batteryLimitMv());  // task 145
   g_firstSession = false;
 }
 

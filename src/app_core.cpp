@@ -126,6 +126,16 @@ static int32_t restingMvKnown() {
     if (power::should_store_rest_mv(usb, storedRestMv(), live)) storeRestMv(live);
     return power::pick_resting_mv(usb, live, storedRestMv());
   }
+  // Task 145: a stored value from before a power-on reset or a charge is stale (3094 mV stayed in NVS while the
+  // cell was charged to 4.18 V and made every USB boot a low-battery boot).
+  static bool first = true;
+  const bool powerOn = first && esp_reset_reason() == ESP_RST_POWERON;
+  first = false;
+  const bool charging = M5.Power.isCharging() == m5::Power_Class::is_charging;
+  if (power::should_clear_rest_mv(usb, charging, powerOn) && storedRestMv() > 0) {
+    boot::log("rest_mv_cleared", (long)storedRestMv());
+    storeRestMv(0);
+  }
   return power::pick_resting_mv(usb, 0, storedRestMv());
 }
 

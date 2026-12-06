@@ -24,11 +24,11 @@ SessionDriver::SessionDriver(std::vector<std::string> entityIds, StateStore &sto
       wallClock_(std::move(wallClock)), log_(std::move(log)) {}
 
 void SessionDriver::start(power::WakeReason reason, int32_t mv, const settings::Settings &s,
-                          int32_t utcOffsetS, int64_t nowMs) {
+                          int32_t utcOffsetS, int64_t nowMs, bool usb, int32_t limitMv) {
   const int64_t epoch = wallClock_ ? wallClock_() : 0;
-  if (log_) log_("APP: start wake=" + std::to_string(int(reason)) + " mv=" + std::to_string(mv) +
+  if (log_) log_("APP: start wake=" + std::to_string(int(reason)) + " mv=" + std::to_string(mv) + (usb ? " usb=1" : "") +
                  " clock=" + (plausibleEpoch(epoch) ? "ok" : "unset"));
-  send(Event::start(reason, mv, s, plausibleEpoch(epoch) ? epoch : 0, utcOffsetS), nowMs);
+  send(Event::start(reason, mv, s, plausibleEpoch(epoch) ? epoch : 0, utcOffsetS, usb, limitMv), nowMs);
 }
 
 void SessionDriver::userAction(const Event &e, int64_t nowMs) {

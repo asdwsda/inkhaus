@@ -45,6 +45,8 @@ struct Event {
   // Start
   power::WakeReason wake_reason = power::WakeReason::Unknown;
   int32_t battery_mv = 4000;
+  bool usb = false;                          // Start: USB powered, never a low-battery session (task 145)
+  int32_t limit_mv = power::kLowBatteryMv;   // Start: the effective low-battery limit
   settings::Settings settings;
   int64_t epoch_s = 0;  // wall clock at start (UTC); used only for the RTC alarm
   int32_t utc_offset_s = 0;
@@ -63,7 +65,8 @@ struct Event {
   std::string expected_state;  // state after success ("on", "open"); empty: any fetch confirms
 
   static Event start(power::WakeReason r, int32_t mv, const settings::Settings& s,
-                     int64_t epoch_s = 0, int32_t utc_offset_s = 0);
+                     int64_t epoch_s = 0, int32_t utc_offset_s = 0,
+                     bool usb = false, int32_t limit_mv = power::kLowBatteryMv);
   static Event wifi(bool ok);
   static Event fetch_done(HaError e, std::vector<std::string> changed = {},
                           std::vector<EntityState> states = {});

@@ -37,7 +37,7 @@ class SessionDriver {
                 std::function<int64_t()> wallClock, Log log);
 
   void start(power::WakeReason reason, int32_t batteryMv, const settings::Settings &s, int32_t utcOffsetS,
-             int64_t nowMs);
+             int64_t nowMs, bool usb = false, int32_t limitMv = power::kLowBatteryMv);
   void userAction(const session::Event &e, int64_t nowMs);  // UserAction event (also counts as input)
   void input(int64_t nowMs);
   // Returns true if the machine started a full fetch for this request (false: ignored). Then

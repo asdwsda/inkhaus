@@ -39,4 +39,8 @@ int32_t pick_resting_mv(bool usb, int32_t live_mv, int32_t stored_mv);
 constexpr int32_t kRestStoreDeltaMv = 15;
 bool should_store_rest_mv(bool usb, int32_t stored_mv, int32_t mv);
 
+// Task 145: the stored resting value is dropped when it can no longer be true: after a power-on reset on USB (the
+// cell may have been charged or swapped while we were off) and while the charger is charging. Never off USB.
+bool should_clear_rest_mv(bool usb, bool charging, bool power_on_reset);
+
 }  // namespace power

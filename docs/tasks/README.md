@@ -143,6 +143,7 @@
 | 142 | [Brownout resets right after a timer wake](142-wake-brownout.md) | PC part done, device check pending | 135 |
 | 143 | [Charging indicator and honest battery percent](143-charging-indicator.md) | PC part done, device check pending | 135 |
 | 144 | [Baseline security audit](144-security-baseline-audit.md) | done | none |
+| 145 | [Low-battery shutdown loop while on USB](145-low-battery-loop-on-usb.md) | done | 135, 143 |
 
 ## Open items (not yet tasks, 2026-10-30)
 - 035: measure standby current before deciding on GT911 sleep (research in 035 Notes; no safe wake found).
